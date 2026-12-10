@@ -37,7 +37,10 @@ function _generic_downloader(url, fnm, dir, layer_file, zip, ft, bn, cr)
 
     # Check for file existence, download if not
     if ~isfile(joinpath(dir, fnm))
-        Downloads.download(url, joinpath(dir, fnm))
+        headers = [
+            "User-Agent" => "Mozilla/5.0",
+        ]
+        Downloads.download(url, joinpath(dir, fnm); headers=headers)
     end
 
     # Check for the fileinfo
@@ -61,9 +64,9 @@ end
 ...
 """
 function downloader(
-    data::RasterData{P, D};
+    data::RasterData{P,D};
     kwargs...,
-) where {P <: RasterProvider, D <: RasterDataset}
+) where {P<:RasterProvider,D<:RasterDataset}
     keychecker(data; kwargs...)
     url, fnm, dir = SimpleSDMDatasets.source(data; kwargs...)
     layer_file = SimpleSDMDatasets.layername(data; kwargs...)
@@ -75,10 +78,10 @@ function downloader(
 end
 
 function downloader(
-    data::RasterData{P, D},
-    future::Projection{S, M};
+    data::RasterData{P,D},
+    future::Projection{S,M};
     kwargs...,
-) where {P <: RasterProvider, D <: RasterDataset, S <: FutureScenario, M <: FutureModel}
+) where {P<:RasterProvider,D<:RasterDataset,S<:FutureScenario,M<:FutureModel}
     keychecker(data, future; kwargs...)
     url, fnm, dir = SimpleSDMDatasets.source(data, future; kwargs...)
     layer_file = SimpleSDMDatasets.layername(data, future; kwargs...)
@@ -92,10 +95,18 @@ end
 @testitem "We can get a WC2 BC layer from the future" tags = [:skipci] begin
     provider = RasterData(WorldClim2, BioClim)
     future = Projection(SSP126, MIROC6)
-    a, b, c = SimpleSDMDatasets.downloader(provider; layer = 1)
+    a, b, c = SimpleSDMDatasets.downloader(provider; layer=1)
     @test contains(a, "tif")
     @test b == SimpleSDMDatasets._tiff
-    a, b, c = SimpleSDMDatasets.downloader(provider, future; layer = 1)
+    a, b, c = SimpleSDMDatasets.downloader(provider, future; layer=1)
     @test contains(a, "tif")
     @test b == SimpleSDMDatasets._tiff
+end
+
+@testitem "We can get a layer from EarthEnv" tags = [:skipci] begin
+    provider = RasterData(EarthEnv, LandCover)
+    a, b, c = SimpleSDMDatasets.downloader(provider; layer=1)
+    @test contains(a, "tif")
+    @test b == SimpleSDMDatasets._tiff
+    @info c
 end

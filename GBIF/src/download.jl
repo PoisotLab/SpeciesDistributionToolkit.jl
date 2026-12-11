@@ -20,7 +20,7 @@ function _io_from_archive(path::AbstractString)::IOBuffer
 end
 
 """
-    gbifarchive_csv(path::AbstractString) -> CSV.File
+    _csv_from_archive(path::AbstractString)
 
 Parse a GBIF occurrence archive at `path` into a `CSV.File`. Internally, this
 calls `_io_from_archive` to get the occurrences table from a "Simple" or "DwC"
@@ -34,7 +34,7 @@ function _csv_from_archive(path::AbstractString)
 end
 
 """
-    localarchive(path::AbstractString, ::Type)
+    localarchive(path::AbstractString, T::Type=OccurrencesInterface.Occurrences)
 
 Convert a GBIF occurrence archive into an object. This function is equivalent to
 `GBIF.download` but works from a _local_ copy of any archive. The second
@@ -48,7 +48,7 @@ function localarchive(path::AbstractString, T::Type=OccurrencesInterface.Occurre
 end
 
 """
-    download(key, ::Type; path=nothing)
+    download(key, ::Type; path=nothing, force::Bool=false)
 
 Download the GBIF occurrence download archive for the given `key` (or DOI),
 extract and return the parsed records as `Occurrences`. The `key`

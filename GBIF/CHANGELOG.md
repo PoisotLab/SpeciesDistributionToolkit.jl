@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `v1.2.2` - 2026-12-12
+
+- **updated** most docstrings
+- **removed** incomplete implementation of download creation
+
 ## `v1.2.1` - 2026-11-20
 
 - **updated** reading from GBIF archives to use `DETECTED` as `PRESENT` 

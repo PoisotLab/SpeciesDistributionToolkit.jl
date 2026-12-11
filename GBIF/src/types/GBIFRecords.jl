@@ -1,9 +1,9 @@
 """
-**Represents an occurrence in the GBIF format**
+    GBIFRecord
 
-This is currently a subset of all the fields. This `struct` is *not* mutable --
-this ensures that the objects returned from the GBIF database are never modified
-by the user.
+Represents an occurrence in the GBIF format. This is currently a subset of all
+the fields. This `struct` is *not* mutable -- this ensures that the objects
+returned from the GBIF database are never modified by the user.
 
 The `taxon` field is a `GBIFTaxon` object, and can therefore be manipulated as
 any other `GBIFTaxon`.
@@ -41,9 +41,12 @@ struct GBIFRecord <: OccurrencesInterface.AbstractOccurrence
 end
 
 """
-**Internal function to format dates in records**
+    _format_date(o, d)
+
+This is an internal function used to formate the dates associated to GBIF
+records (events).
 """
-function format_date(o, d)
+function _format_date(o, d)
     t = get(o, d, missing)
     if t === nothing || ismissing(t)
         return missing
@@ -57,7 +60,10 @@ function format_date(o, d)
 end
 
 """
-**Generates an occurrence from the JSON response of GBIF**
+    GBIFRecord(o::AbstractDict)
+
+This constructors turns a dictionary generated directly from the JSON response
+into a GBIF record.
 """
 function GBIFRecord(o::AbstractDict)
     # Prepare the taxon object
@@ -115,8 +121,8 @@ function GBIFRecord(o::AbstractDict)
         get(o, "precision", missing),
         get(o, "coordinateUncertaintyInMeters", missing),
         get(o, "geodeticDatum", missing),
-        format_date(o, "eventDate"),
-        format_date(o, "dateIdentified"),
+        _format_date(o, "eventDate"),
+        _format_date(o, "dateIdentified"),
         Symbol.(o["issues"]),
         get(o, "taxonKey", missing),
         get(o, "taxonRank", missing),
@@ -133,7 +139,7 @@ function GBIFRecord(o::AbstractDict)
 end
 
 """
-**List of occurrences and metadata**
+    GBIFRecords
 
 This type has actually very few information: the `query` field stores the query
 parameters. This type is mutable and fully iterable.
@@ -142,6 +148,8 @@ The `occurrences` field is pre-allocated, meaning that it will contain `#undef`
 elements up to the total number of hits on GBIF. When iterating, this is taken
 care of automatically, but this needs to be accounted for if writing code that
 accesses this field directly.
+
+This type follows the `OccurrencesInterface` interface.
 """
 mutable struct GBIFRecords <: OccurrencesInterface.AbstractOccurrenceCollection
     query::Union{Vector{Pair}, Nothing}

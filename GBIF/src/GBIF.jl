@@ -20,6 +20,11 @@ function safeget(endpoint)
     return rsp.status, String(body)
 end
 
+"""
+    gbifurl
+
+This is the URL of the GBIF API.
+"""
 const gbifurl = "https://api.gbif.org/v1/"
 
 """
@@ -33,7 +38,12 @@ function enumerablevalues()
     return isequal(200)(st) ? convert(Vector{String}, JSON.parse(bd)) : nothing
 end
 
-# We load the keys that can be enumerated when we load the package
+"""
+    gbifenumkeys
+
+This is the list of all the possible values we can enumerate. It is declared as
+a constant because we will refer to it quite a lot.
+"""
 const gbifenumkeys = enumerablevalues()
 
 """

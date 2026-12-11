@@ -47,88 +47,6 @@ function localarchive(path::AbstractString, T::Type=OccurrencesInterface.Occurre
     return records
 end
 
-username() = get(ENV, "GBIF_USERNAME", missing)
-email() = get(ENV, "GBIF_EMAIL", missing)
-password() = get(ENV, "GBIF_PASSWORD", missing)
-
-function username!(un::String)
-    ENV["GBIF_USERNAME"] = un
-    return GBIF.username()
-end
-
-function email!(em::String)
-    ENV["GBIF_EMAIL"] = em
-    return GBIF.email()
-end
-
-function password!(pw::String)
-    ENV["GBIF_PASSWORD"] = pw
-    return GBIF.password()
-end
-
-"""
-Returns a dict to be used as part of the headers for HTTP functions to do
-authentication against the download API. This returns a dictionary that is used
-internally by calls to endpoints for the download API.
-"""
-function apiauth()
-    uname = GBIF.username()
-    passwd = GBIF.password()
-    if ismissing(uname)
-        throw(
-            ErrorException(
-                "The GBIF username is missing - see the documentation for GBIF.username!",
-            ),
-        )
-    end
-    if ismissing(passwd)
-        throw(
-            ErrorException(
-                "The GBIF password is missing - see the documentation for GBIF.password!",
-            ),
-        )
-    end
-    temp = "Basic " * Base64.base64encode("$(uname):$(passwd)")
-    auth = Dict("Authorization" => temp)
-    return auth
-end
-
-"""
-    _predicate(query::Pair...)
-
-Given the arguments that are accepted by GBIF.occurrences, returns the
-corresponding predicates for the download API.
-"""
-function _predicate(query::Pair...)
-    query = (query..., "format" => "simpleCsv")
-    querystring = pairs_to_querystring(query...)
-    predicate_url = GBIF.gbifurl * "occurrence/download/request/predicate"
-    pre_s_req = HTTP.get(predicate_url; query=querystring, headers=GBIF.apiauth())
-    if pre_s_req.status == 200
-        return JSON.parse(String(pre_s_req.body))
-    end
-end
-
-"""
-    download
-
-Prepares a request for a download through the GBIF API
-"""
-function request(query::Pair...; notification::Bool=false)
-    # Get the predicates
-    predicates = GBIF._predicate(query...)
-    if notification
-        predicates["sendNotification"] = true
-        push!(predicates["notificationAddresses"], GBIF.email())
-    end
-    # Make the request
-    request_url = GBIF.gbifurl * "occurrence/download/request"
-    @info request_url
-    request_resp = HTTP.post(request_url; body=predicates, headers=GBIF.apiauth())
-    @info request_resp
-    return nothing
-end
-
 """
     download(key, ::Type; path=nothing)
 
@@ -176,14 +94,31 @@ function download(key::AbstractString, T::Type=OccurrencesInterface.Occurrences;
     return GBIF.localarchive(archive, T)
 end
 
+"""
+    _materialize(::Type{CSV.File}, records::CSV.File)
+    
+This is used internally to turn a series of records into something that can be
+represented as a CSV.
+"""
 _materialize(::Type{CSV.File}, records::CSV.File) = records
 
+"""
+    _materialize(::Type{OccurrencesInterface.Occurrences}, records::CSV.File)
+    
+This is used internally to turn a series of records into something that can be
+represented as a collection of occurrences.
+"""
 function _materialize(::Type{OccurrencesInterface.Occurrences}, records::CSV.File)
     return OccurrencesInterface.Occurrences(
         GBIF._materialize.(OccurrencesInterface.Occurrence, records)
     )
 end
 
+"""
+    _materialize(::Type{OccurrencesInterface.Occurrence}, row::CSV.Row)
+
+This is used internally to turn ROWS of a csv files into occurrences.
+"""
 function _materialize(::Type{OccurrencesInterface.Occurrence}, row::CSV.Row)
     date = missing
     if !ismissing(row.eventDate)
@@ -213,41 +148,11 @@ function _materialize(::Type{OccurrencesInterface.Occurrence}, row::CSV.Row)
     )
 end
 
-function mydownloads(;
-    preparing=true,
-    running=true,
-    succeeded=true,
-    cancelled=true,
-    killed=true,
-    failed=true,
-    suspended=true,
-    erased=true,
-)
-    statuses = String[]
-    preparing && push!(statuses, "PREPARING")
-    running && push!(statuses, "RUNNING")
-    succeeded && push!(statuses, "SUCCEEDED")
-    cancelled && push!(statuses, "CANCELLED")
-    killed && push!(statuses, "KILLED")
-    failed && push!(statuses, "FAILED")
-    suspended && push!(statuses, "SUSPENDED")
-    erased && push!(statuses, "FILE_ERASED")
-    # Get the predicates
-    request_url = GBIF.gbifurl * "occurrence/download/user/$(GBIF.username())"
-    request_resp = HTTP.get(
-        request_url;
-        query="status=$(join(statuses, ','))",
-        headers=GBIF.apiauth(),
-    )
-    if request_resp.status == 200
-        return JSON.parse(String(request_resp.body))
-    end
-end
-
 """
     doi(doi::String)
 
-Returns the information of a download request by its DOI.
+Returns the information of a download request by its DOI. This is useful to see
+the original query, but also to get the dataset ID.
 """
 function doi(doi::String)
     request_url = GBIF.gbifurl * "occurrence/download/$doi"

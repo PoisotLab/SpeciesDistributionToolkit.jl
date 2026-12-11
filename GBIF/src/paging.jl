@@ -19,7 +19,7 @@ function _internal_limit_update!(o::GBIFRecords)
 end
 
 """
-**Get the next page of results**
+    occurrences!(o::GBIFRecords)
 
 This function will retrieve the next page of results. By default, it will walk
 through queries 20 at a time. This can be modified by changing the

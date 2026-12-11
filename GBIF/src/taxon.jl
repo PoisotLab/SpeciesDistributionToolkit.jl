@@ -1,6 +1,4 @@
 """
-**Get information about a taxon at any level**
-
     taxon(name::String)
 
 This function will look for a taxon by its (scientific) name in the GBIF
@@ -70,8 +68,6 @@ function taxon(name::String;
 end
 
 """
-**Get information about a taxon at any level using taxonID**
-
     taxon(id::Int)
 
 This function will look for a taxon by its taxonID in the GBIF
@@ -91,4 +87,10 @@ function taxon(id::Int)
 
 end
 
+"""
+    taxon(t::Pair)
+
+When given a taxon description as `name => id`, returns the representation of
+the taxon.
+"""
 taxon(t::Pair) = taxon(t.second)

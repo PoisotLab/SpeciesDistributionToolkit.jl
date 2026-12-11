@@ -4,8 +4,6 @@ _strfmt(str::T) where {T}  = str
 _strfmt(::Nothing) = "<nothing>"
 
 """
-**Show an occurrence**
-
     show(io::IO, o::GBIFRecord)
 
 Displays the key, the taxon name, and the country of observation.
@@ -15,8 +13,6 @@ function show(io::IO, o::GBIFRecord)
 end
 
 """
-**Show several occurrences**
-
     show(io::IO, o::GBIFRecords)
 
 Displays the total number, and the number of currently unmasked records.
@@ -26,8 +22,6 @@ function show(io::IO, o::GBIFRecords)
 end
 
 """
-**Show a taxonomic record**
-
     show(io::IO, t::GBIFTaxon)
 
 Displays the taxon name.

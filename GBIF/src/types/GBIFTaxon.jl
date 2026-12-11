@@ -1,5 +1,5 @@
 """
-**Representation of a GBIF taxon**
+    GBIFTaxon
 
 All taxonomic level fields can either be `missing`, or a pair linking the name
 of the taxon/level to its unique key in the GBIF database.
@@ -46,6 +46,12 @@ struct GBIFTaxon
    synonym::Bool
 end
 
+"""
+    GBIFTaxon(o::AbstractDict)
+
+This method turns a dictionary generated from the JSON response into the GBIF
+taxon representation.
+"""
 function GBIFTaxon(o::AbstractDict)
    levels = ["kingdom", "phylum", "class", "order", "family", "genus", "species"]
    r = Dict{Any,Any}()

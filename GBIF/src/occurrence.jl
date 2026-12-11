@@ -54,6 +54,11 @@ function occurrence(key::String)::GBIFRecord
     end
 end
 
+"""
+    occurrence(key::Integer)
+
+Returns an occurrence identified by its key as an integer.
+"""
 function occurrence(key::Integer)::GBIFRecord
     return occurrence(string(key))
 end

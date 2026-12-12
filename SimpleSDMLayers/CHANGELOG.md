@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `v1.5.0` - 2026-12-12
+
+- **added** set operations on layers
+- **added** an overload to `burnin` and `burnin!` to fill missing cells with a given value [#615]
+- **added** an overload to `Base.show` to give more compact information about layers
+
 ## `v1.4.2` - 2026-04-01
 
 - **added** functions to support shift and rotate

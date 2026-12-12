@@ -84,6 +84,41 @@ function Base.show(io::IO, layer::SDMLayer)
     )
 end
 
+function Base.show(io::IO, ::MIME"text/plain", layers::Vector{T}) where {T <: SDMLayer}
+    _types = unique(eltype.(layers))
+    _cells = unique(count.(layers))
+    
+    types_str = ""
+    cells_str = ""
+
+    if length(_types) == 1
+        types_str *= "\n\tall containing $(only(_types)) cells"
+    else
+        types_str *= "\n\twith types $(join(string.(_types), ", "))"
+    end
+
+    if length(_cells) == 1
+        cells_str *= "\n\tall with $(only(_cells)) cells"
+    else
+        cells_str *= "\n\tand with $(join(string.(extrema(_cells)), "-")) cells"
+    end
+    
+    try
+        SimpleSDMLayers._layers_are_compatible(layers)
+    catch
+        print(
+            io,
+            "🗺️  A stack of $(length(layers)) incompatible layers" * types_str * cells_str
+        )
+    else
+        print(
+            io,
+            "🗺️  A stack of $(length(layers)) compatible layers" * types_str * cells_str
+        )
+    end
+    return nothing
+end
+
 function Base.copy(layer::SDMLayer)
     n = copy(layer.grid)
     i = copy(layer.indices)

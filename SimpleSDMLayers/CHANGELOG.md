@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **added** set operations on layers
 - **added** an overload to `burnin` and `burnin!` to fill missing cells with a given value [#615]
+- **added** an overload to `Base.show` to give more compact information about layers
 
 ## `v1.4.2` - 2026-04-01
 

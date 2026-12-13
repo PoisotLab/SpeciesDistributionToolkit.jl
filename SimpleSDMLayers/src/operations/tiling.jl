@@ -1,7 +1,9 @@
 """
     tiles(layer::SDMLayer, size::Tuple{Int64,Int64})
 
-
+Splits a layer into a grid of tiles, where the number of tiles alongside each
+dimension is given by the `size` argument. The tiles have approximately the same
+number of cells (the last row and column may not).
 """
 function tiles(layer::SDMLayer, s::Tuple{Int64,Int64}=(5,5))
     # Get the cell limits

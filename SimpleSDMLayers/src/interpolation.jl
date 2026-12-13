@@ -133,7 +133,7 @@ end
 @testitem "We can interpolate a layer with a CRS or a string and it doesn't matter" begin
     layer = SimpleSDMLayers.__demodata(; reduced = true)
     dest_str = "+proj=natearth2 +lon_0=25"
-    dest_crs = SimpleSDMLayers._parse_projection_from_string(dest_crs)
+    dest_crs = SimpleSDMLayers._parse_projection_from_string(dest_str)
     D1 = SimpleSDMLayers._create_destination_layer(layer, dest_str, (50, 50))
     D2 = SimpleSDMLayers._create_destination_layer(layer, dest_crs, (50, 50))
     # Same projection

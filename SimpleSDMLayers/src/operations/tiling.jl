@@ -44,10 +44,10 @@ end
     T = tiles(L, (5, 5))
     # Internally consistent
     @test last(T[1,1].x) == first(T[1,2].x)
-    @test last(T[1,1].y) == last(T[2,1].y)
+    @test last(T[1,1].y) == first(T[2,1].y)
     # Covering the entire initial layer
     @test first(T[1,1].x) == first(L.x)
-    @test last(T[1,end].x) == last(L.x)
-    @test last(T[1,1].y) == last(L.y)
-    @test first(T[end,1].y) == first(L.y)
+    @test last(T[end,end].x) == last(L.x)
+    @test first(T[1,1].y) == first(L.y)
+    @test last(T[end,end].y) == last(L.y)
 end

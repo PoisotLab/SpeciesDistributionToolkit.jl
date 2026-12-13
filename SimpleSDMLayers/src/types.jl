@@ -43,9 +43,9 @@ function SDMLayer(grid::Matrix; kwargs...)
         BitArray(ones(size(grid)))
     end
     return SDMLayer{T}(;
-        grid = grid,
-        indices = idx,
-        Base.tail((nodata = nothing, kwargs...))...,
+        grid=grid,
+        indices=idx,
+        Base.tail((nodata=nothing, kwargs...))...,
     )
 end
 
@@ -62,16 +62,16 @@ end
     layer = SDMLayer(m)
     @test typeof(layer.grid) == Matrix{eltype(m)}
     @test SimpleSDMLayers.AG.toPROJ4(projection(layer)) ==
-          "+proj=longlat +datum=WGS84 +no_defs"
+        "+proj=longlat +datum=WGS84 +no_defs"
 end
 
 @testitem "We can construct a SDMLayer the grid of values and kwargs" begin
     m = rand(0x00:0x02, (10, 20))
-    layer = SDMLayer(m; nodata = 0x01)
+    layer = SDMLayer(m; nodata=0x01)
     @test count(layer) < prod(size(m))
     @test typeof(layer.grid) == Matrix{eltype(m)}
     @test SimpleSDMLayers.AG.toPROJ4(projection(layer)) ==
-          "+proj=longlat +datum=WGS84 +no_defs"
+        "+proj=longlat +datum=WGS84 +no_defs"
 end
 
 """
@@ -88,12 +88,12 @@ end
 
 @testitem "We can change the nodata value of a layer with a value" begin
     m = rand(0x00:0x02, (10, 20))
-    layer = SDMLayer(m; nodata = 0x01)
+    layer = SDMLayer(m; nodata=0x01)
     ol = count(layer)
     nodata!(layer, 0x00)
     @test length(layer) < ol
     @test SimpleSDMLayers.AG.toPROJ4(projection(layer)) ==
-          "+proj=longlat +datum=WGS84 +no_defs"
+        "+proj=longlat +datum=WGS84 +no_defs"
 end
 
 """
@@ -101,7 +101,7 @@ end
 
 Removes the data matching a function
 """
-function nodata!(layer::SDMLayer, f::T) where {T <: Function}
+function nodata!(layer::SDMLayer, f::T) where {T<:Function}
     new_nodata = f.(layer.grid)
     layer.indices = layer.indices .& (.!new_nodata)
     return layer
@@ -114,7 +114,7 @@ end
     nodata!(layer, ==(0x01))
     @test length(layer) < ol
     @test SimpleSDMLayers.AG.toPROJ4(projection(layer)) ==
-          "+proj=longlat +datum=WGS84 +no_defs"
+        "+proj=longlat +datum=WGS84 +no_defs"
 end
 
 """
@@ -144,7 +144,7 @@ end
     nodata!(layer, 1)
     @test length(layer) < ol
     @test SimpleSDMLayers.AG.toPROJ4(projection(layer)) ==
-          "+proj=longlat +datum=WGS84 +no_defs"
+        "+proj=longlat +datum=WGS84 +no_defs"
 end
 
 @testitem "We can do nodata with a copy" begin
@@ -154,7 +154,7 @@ end
     nl = nodata(layer, 1)
     @test length(nl) < length(layer)
     @test SimpleSDMLayers.AG.toPROJ4(projection(layer)) ==
-          "+proj=longlat +datum=WGS84 +no_defs"
+        "+proj=longlat +datum=WGS84 +no_defs"
 end
 
 """
@@ -165,12 +165,26 @@ Compatibility is evaluated by converting the SRS of layers to their proj4 string
 and then testing for string equality.
 """
 struct IncompatibleProjectionError <: Exception end
+
+"""
+    DifferentEastWestExtentError
+
+An error returned when the layers do not have the same `x` value, _i.e._ the
+eastings of their bounding boxes differ.
+"""
 struct DifferentEastWestExtentError <: Exception end
+
+"""
+    DifferentNorthSouthExtentError
+
+An error returned when the layers do not have the same `y` value, _i.e._ the
+northings of their bounding boxes differ.
+"""
 struct DifferentNorthSouthExtentError <: Exception end
 
 function _compatible_projections(l1::SDMLayer, l2::SDMLayer)
     if SimpleSDMLayers.AG.toPROJ4(projection(l1)) !=
-       SimpleSDMLayers.AG.toPROJ4(projection(l2))
+        SimpleSDMLayers.AG.toPROJ4(projection(l2))
         throw(IncompatibleProjectionError())
     end
     return nothing
@@ -187,29 +201,29 @@ function _layers_are_compatible(l1::SDMLayer, l2::SDMLayer)
     return true
 end
 
-function _layers_are_compatible(layers::Vector{T}) where {T <: SDMLayer}
+function _layers_are_compatible(layers::Vector{T}) where {T<:SDMLayer}
     return all(l -> _layers_are_compatible(l, layers[1]), layers)
 end
 
 @testitem "We get an incompatible projection error" begin
-    l1 = SimpleSDMLayers.__demodata(; reduced = true)
+    l1 = SimpleSDMLayers.__demodata(; reduced=true)
     l2 = interpolate(
         l1;
-        dest = "+proj=natearth +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs",
+        dest="+proj=natearth +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs",
     )
     @test_throws IncompatibleProjectionError SimpleSDMLayers._layers_are_compatible(l1, l2)
 end
 
 @testitem "We get an incompatible E/W error" begin
-    l1 = SimpleSDMLayers.__demodata(; reduced = true)
-    l2 = SimpleSDMLayers.__demodata(; reduced = true)
+    l1 = SimpleSDMLayers.__demodata(; reduced=true)
+    l2 = SimpleSDMLayers.__demodata(; reduced=true)
     l2.x = l2.x .+ (-1, -1)
     @test_throws DifferentEastWestExtentError SimpleSDMLayers._layers_are_compatible(l1, l2)
 end
 
 @testitem "We get an incompatible N/S error" begin
-    l1 = SimpleSDMLayers.__demodata(; reduced = true)
-    l2 = SimpleSDMLayers.__demodata(; reduced = true)
+    l1 = SimpleSDMLayers.__demodata(; reduced=true)
+    l2 = SimpleSDMLayers.__demodata(; reduced=true)
     l2.y = l2.y .+ (-1, -1)
     @test_throws DifferentNorthSouthExtentError SimpleSDMLayers._layers_are_compatible(
         l1,
@@ -244,13 +258,13 @@ end
 end
 
 @testitem "We can manually get the boundingbox for a layer" begin
-    layer = SimpleSDMLayers.__demodata(; reduced = true)
+    layer = SimpleSDMLayers.__demodata(; reduced=true)
     EL = eastings(layer)
     NL = northings(layer)
     prj = SimpleSDMLayers.Proj.Transformation(
         SimpleSDMLayers.AG.toPROJ4(projection(layer)),
         "+proj=longlat +datum=WGS84 +no_defs";
-        always_xy = true,
+        always_xy=true,
     )
 
     b1 = [prj(EL[1], n) for n in NL]

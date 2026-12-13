@@ -30,3 +30,11 @@ function tiles(layer::SDMLayer, s::Tuple{Int64,Int64}=(5,5))
     return layers
 
 end
+
+@testitem "We can split a layer into tiles and they have the correct number of cells" begin
+    L = SimpleSDMLayers.__demodata(; reduced=true)
+    T = tiles(L, (5, 5))
+    for i in eachindex(T)
+        @test size(T[i]) == size(L)./5
+    end
+end

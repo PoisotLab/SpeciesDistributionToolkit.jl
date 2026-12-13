@@ -38,3 +38,16 @@ end
         @test size(T[i]) == size(L)./5
     end
 end
+
+@testitem "We can split a layer into tiles and their bounding boxes are correct" begin
+    L = SimpleSDMLayers.__demodata(; reduced=true)
+    T = tiles(L, (5, 5))
+    # Internally consistent
+    @test last(T[1,1].x) == first(T[1,2].x)
+    @test last(T[1,1].y) == last(T[2,1].y)
+    # Covering the entire initial layer
+    @test first(T[1,1].x) == first(L.x)
+    @test last(T[1,end].x) == last(L.x)
+    @test last(T[1,1].y) == last(L.y)
+    @test first(T[end,1].y) == first(L.y)
+end

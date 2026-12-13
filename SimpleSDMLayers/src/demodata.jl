@@ -1,3 +1,9 @@
+"""
+    SimpleSDMLayers.__demodata(; reduced::Bool = false)
+
+Reads a layer in a non-WGS4 projection. When using `reduced=true`, a smaller
+layer (400x400) is loaded. This is primarily used in testing.
+"""
 function __demodata(; reduced::Bool = false)
     dpath = joinpath(@__DIR__, "..", "..", "data")
     grd = parse.(UInt16, hcat(split.(readlines(joinpath(dpath, "grid.dat")), '\t')...))

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## `v1.5.1` - 2026-12-13
 
 - **added** a method to interpolate based on the output of `projection` [#633]
-- **added** docstrings to differing extents errors
+- **added** docstrings to error types for non-matching bounding boxes
 - **fixed** a bug where the tiles had the wrong `x` and `y` values [#635]
 
 ## `v1.5.0` - 2026-12-12

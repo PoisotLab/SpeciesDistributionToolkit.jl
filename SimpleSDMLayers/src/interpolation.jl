@@ -56,11 +56,27 @@ function interpolate!(destination::SDMLayer, source::SDMLayer)
     return destination
 end
 
+"""
+    _create_destination_layer(source::SDMLayer, dest::String, newsize)
+
+Returns the destination layer in the new destination CRS when the CRS is given
+as a string.
+"""
+function _create_destination_layer(source::SDMLayer, dest::String, newsize)
+    return _create_destination_layer(source, _parse_projection_from_string(dest), newsize)
+end
+
+"""
+    _create_destination_layer(source::SDMLayer, dest, newsize)
+
+Returns the destination layer in the new destination CRS when the CRS is given
+as the output of a projection.
+"""
 function _create_destination_layer(source::SDMLayer, dest, newsize)
     EL = eastings(source)
     NL = northings(source)
     src = SimpleSDMLayers.AG.toPROJ4(projection(source))
-    dst = SimpleSDMLayers.AG.toPROJ4(_parse_projection_from_string(dest))
+    dst = SimpleSDMLayers.AG.toPROJ4(dest)
     prj = SimpleSDMLayers.Proj.Transformation(src, dst; always_xy = true)
 
     b1 = [prj(EL[1], n) for n in NL]
@@ -81,7 +97,9 @@ end
     interpolate(layer::SDMLayer; dest="+proj=natearth2", newsize=nothing)
 
 Returns an interpolated version of the later under the new destination CRS
-(natearth2 by default), and with optionally a new size of `newsize`.
+(natearth2 by default), and with optionally a new size of `newsize`. The
+destination CRS can be given as a string, or as the output of the `projection`
+function.
 """
 function interpolate(layer::SDMLayer; dest = "+proj=natearth2", newsize = nothing)
     destination =
@@ -99,9 +117,16 @@ Interpolates a layer `target` so that it uses the same grid, crs, etc as
 interpolate(layer::SDMLayer, destination::SDMLayer) =
     interpolate!(similar(destination, eltype(layer)), layer)
 
-@testitem "We can interpolate a layer given a new destination crs" begin
+@testitem "We can interpolate a layer given a new destination crs given as a string" begin
     layer = SimpleSDMLayers.__demodata(; reduced = true)
     dest = interpolate(layer; dest = "+proj=natearth2")
+    @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("+proj=natearth2"))
+end
+
+@testitem "We can interpolate a layer given a new destination crs" begin
+    layer = SimpleSDMLayers.__demodata(; reduced = true)
+    crs = SimpleSDMLayers._parse_projection_from_string("+proj=natearth2")
+    dest = interpolate(layer; dest = crs)
     @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("+proj=natearth2"))
 end
 

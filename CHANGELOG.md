@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **added** the option to load from STAC within a polygon [#629]
 - **added** a method for `reproject` to take the output of `projection` [#637]
 - **fixed** the documentation for `gainloss` [#628]
+- **removed** `HTTP` and `ZipArchives` from top-level project, as they were not used anymore
 
 ## `v1.9.5` - 2028-08-29
 

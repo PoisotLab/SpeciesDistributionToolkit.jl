@@ -5,9 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `v1.9.6` - 2028-12-XX
+
+- **added** the option to load from STAC within a polygon [#629]
+- **added** a method for `reproject` to take the output of `projection` [#637]
+- 
+
 ## `v1.9.5` - 2028-08-29
 
-- **added** a `Vector` overload to get multiple layers #612
+- **added** a `Vector` overload to get multiple layers [#612]
 
 ## `v1.9.4` - 2026-08-27
 
@@ -15,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.9.3`
 
-- **fixed** an issue where threading in polygon masking was causing slow down by invoking GDAL many times #594
+- **fixed** an issue where threading in polygon masking was causing slow down by invoking GDAL many times [#594]
 
 ## `v1.9.2`
 

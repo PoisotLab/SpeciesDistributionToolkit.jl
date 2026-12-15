@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## `v1.9.6` - 2028-12-XX
+## `v1.9.6` - 2028-12-15
 
 - **added** the option to load from STAC within a polygon [#629]
 - **added** a method for `reproject` to take the output of `projection` [#637]

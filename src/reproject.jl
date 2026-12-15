@@ -86,7 +86,6 @@ end
     l = SDMLayer(rand(10, 10))
     l = interpolate(l, dest="+proj=eqearth")
     target = projection(l)
-    @info target
     out = reproject(occ, target)
     for o in rand(out, 50)
         @test abs(o[1]) >= 1e5
@@ -98,7 +97,6 @@ end
     l = SDMLayer(rand(10, 10))
     l = interpolate(l, dest="+proj=eqearth")
     target = projection(l)
-    @info target
     out = reproject(occ, target)
     out2 = reproject(occ, "+proj=eqearth")
     for i in rand(eachindex(out), 50)

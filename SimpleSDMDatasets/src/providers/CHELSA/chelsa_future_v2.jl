@@ -54,7 +54,7 @@ function source(
     model_sep = replace(uppercase(string(M)) * "/" * lowercase(string(S)), "_" => "-")
     scenario_code = replace(lowercase(string(S)), "_" => "-")
     root = "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/$(var_code)/$(year_sep)/$(model_sep)/"
-    stem = "CHELSA_$(lowercase(model_code))_r1i1p1f1_w5e5_$(scenario_code)_$(var_code)_$(month_code)_$(replace(year_sep, "-"=>"_"))_norm.tif"
+    stem = "CHELSA_$(lowercase(model_code))_r1i1p1f1_w5e5_$(scenario_code)_$(var_code)_$(month_code)_$(replace(year_sep, "-"=>"_"))_V.2.1.tif"
     return (
         url = root * stem,
         filename = lowercase(stem),

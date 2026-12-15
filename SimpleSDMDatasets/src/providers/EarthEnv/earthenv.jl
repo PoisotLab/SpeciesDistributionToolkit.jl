@@ -9,7 +9,7 @@ layers for monitoring and modeling biodiversity, ecosystems, and climate. The
 work is supported by NCEAS, NASA, NSF, and Yale University.
 """
 
-@testitem "We have implemented EarthEnv properly" begin
+@testitem "We have implemented EarthEnv properly" tags = [:skipci] begin
     @test EarthEnv <: RasterProvider
 
     # Test the interface

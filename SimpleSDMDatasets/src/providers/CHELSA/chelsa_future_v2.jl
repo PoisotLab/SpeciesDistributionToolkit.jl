@@ -32,7 +32,7 @@ function source(
     var_code = lpad(var_code, 2, '0')
     year_sep = string(timespan.first.value) * "-" * string(timespan.second.value)
     model_sep = replace(uppercase(string(M)) * "/" * lowercase(string(S)), "_" => "-")
-    root = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio$(var_code)/$(year_sep)/$(model_sep)/"
+    root = "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio$(var_code)/$(year_sep)/$(model_sep)/"
     stem = "CHELSA_$(lowercase(replace(string(M), "_" => "-")))_$(lowercase(string(S)))_bio$(var_code)_$(year_sep)_V.2.1.tif"
     return (
         url = root * stem,
@@ -53,9 +53,10 @@ function source(
     model_code = replace(uppercase(string(M)), "_" => "-")
     model_sep = replace(uppercase(string(M)) * "/" * lowercase(string(S)), "_" => "-")
     scenario_code = replace(lowercase(string(S)), "_" => "-")
-    scenario_sep = lowercase(string(S))
-    root = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/$(year_sep)/$(model_sep)/$(var_code)/"
-    stem = "CHELSA_$(lowercase(model_code))_r1i1p1f1_w5e5_$(scenario_code)_$(var_code)_$(month_code)_$(replace(year_sep, "-"=>"_"))_norm.tif"
+    root = "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/$(var_code)/$(year_sep)/$(model_sep)/"
+           "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/2011-2040/IPSL-CM6A-LR/ssp126/"
+    stem = "CHELSA_$(lowercase(model_code))_r1i1p1f1_w5e5_$(scenario_code)_$(var_code)_$(month_code)_$(year_sep)_V.2.1.tif"
+    "CHELSA_ipsl-cm6a-lr_r1i1p1f1_w5e5_ssp126_tasmax_04_2011-2040_V.2.1.tif"
     return (
         url = root * stem,
         filename = lowercase(stem),

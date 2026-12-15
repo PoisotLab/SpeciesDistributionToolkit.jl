@@ -64,3 +64,19 @@ end
   L = SDMLayer(wild_assets; store=false, left=12.5, right=23.75, bottom=45.5, top=51.0)
   @test L isa SDMLayer
 end
+
+@testitem "We can get data from a STAC catalogue with a polygon" begin
+  using STAC
+  olm = STAC.Catalog("https://s3.eu-central-1.wasabisys.com/stac/openlandmap/catalog.json")
+  wild_collection = olm["wilderness_li2022.human.footprint"]
+  wild_item = wild_collection.items["wilderness_li2022.human.footprint_20180101_20181231"]
+  wild_assets = wild_item.assets["wilderness_li2022.human.footprint_p_1km_s"]
+  panama = getpolygon(PolygonData(NaturalEarth, Countries))["Panama"]
+  L = SDMLayer(wild_assets, panama)
+  bbl = boundingbox(L)
+  bbg = boundingbox(panama)
+  for corner in [:left, :right, :bottom, :top]
+    @test bbl[corner] ≈ bbg[corner] atol=0.05
+  end
+  @test L isa SDMLayer
+end

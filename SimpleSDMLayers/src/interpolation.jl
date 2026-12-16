@@ -109,6 +109,20 @@ function interpolate(layer::SDMLayer; dest = "+proj=natearth2", newsize = nothin
 end
 
 """
+    interpolate(layer::SDMLayer, dest::String; kwargs...)
+
+Simplified method to call `interpolate` on a projection given directly as a string.
+"""
+interpolate(layer::SDMLayer, dest::String; kwargs...) = interpolate(layer; dest=dest, kwargs...)
+
+"""
+    interpolate(layer::SDMLayer, dest::ISpatialRef; kwargs...)
+
+Simplified method to call `interpolate` on a projection given directly as a spatial reference.
+"""
+interpolate(layer::SDMLayer, dest::SimpleSDMLayers.AG.ISpatialRef; kwargs...) = interpolate(layer; dest=dest, kwargs...)
+
+"""
     interpolate(layer::SDMLayer, destination::SDMLayer)
 
 Interpolates a layer `target` so that it uses the same grid, crs, etc as
@@ -130,6 +144,13 @@ end
     @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("+proj=natearth2"))
 end
 
+@testitem "We can interpolate a layer given a new destination crs without the keyword" begin
+    layer = SimpleSDMLayers.__demodata(; reduced = true)
+    crs = SimpleSDMLayers._parse_projection_from_string("+proj=natearth2")
+    dest = interpolate(layer, crs)
+    @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("+proj=natearth2"))
+end
+
 @testitem "We can interpolate a layer with a CRS or a string and it doesn't matter" begin
     layer = SimpleSDMLayers.__demodata(; reduced = true)
     dest_str = "+proj=natearth2 +lon_0=25"
@@ -148,7 +169,6 @@ end
     @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("+proj=natearth2 +lon_0=25"))
 end
 
-
 @testitem "We can interpolate a layer with a new size" begin
     layer = SimpleSDMLayers.__demodata(; reduced = true)
     dest = interpolate(layer; newsize = (120, 120))
@@ -165,6 +185,12 @@ end
 @testitem "We can interpolate a layer given a new destination crs as an EPSG string" begin
     layer = SimpleSDMLayers.__demodata(; reduced = true)
     dest = interpolate(layer; dest = "EPSG:3857")
+    @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("EPSG:3857"))
+end
+
+@testitem "We can interpolate a layer given a new destination crs as an EPSG string without using the keyword" begin
+    layer = SimpleSDMLayers.__demodata(; reduced = true)
+    dest = interpolate(layer, "EPSG:3857")
     @test SimpleSDMLayers.AG.toPROJ4(projection(dest)) == SimpleSDMLayers.AG.toPROJ4(SimpleSDMLayers._parse_projection_from_string("EPSG:3857"))
 end
 

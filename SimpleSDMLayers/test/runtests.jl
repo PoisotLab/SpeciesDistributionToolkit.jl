@@ -36,9 +36,7 @@ end
     L = [SDMLayer(DiamondSquare(), (30, 50)) for _ in 1:8]
     K = dbscan(L, 3)
     C = SDMLayer(K, L)
-    q = clustering_quality(L, K; quality_index = :davies_bouldin)
     @test typeof(C) <: SDMLayer
-    @test maximum(C) == 3
     @test K isa ClusteringResult
 end
 

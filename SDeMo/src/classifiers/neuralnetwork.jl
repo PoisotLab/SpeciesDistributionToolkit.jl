@@ -194,9 +194,10 @@ end
 """
     _fit_standardizer!(nn::NeuralNetwork, X::AbstractMatrix, train_idx::AbstractVector{Int})
 
-Compute per-feature mean and standard deviation across `train_idx` columns of `X`,
-store them in `nn.μ` and `nn.σ`, and return a standardized
-`Float64` matrix for the full dataset `X`.
+This is a SAFE estimate of the mean and standard deviation of each feature, in
+order to have them with mean 0 and unit variance on the TRAINING data. This
+allows using NeuralNetwork with any data transform, and essentially works on a
+dimensionless dataset.
 """
 function _fit_standardizer!(
     nn::NeuralNetwork,

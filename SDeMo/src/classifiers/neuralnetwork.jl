@@ -309,9 +309,9 @@ function _init_workspace(
     end
 
     Zs = [zeros(Float64, size(l.W, 1), batch_size) for l in nn.layers]
-    masks = [zeros(Float64, size(l.W, 1), batch_size) for l in 1:max(0, L-1)]
+    masks = [zeros(Float64, size(nn.layers[l].W, 1), batch_size) for l in 1:max(0, L-1)]
     dZs = [zeros(Float64, size(l.W, 1), batch_size) for l in nn.layers]
-    dAs = [zeros(Float64, size(l.W, 2), batch_size) for l in 2:L]
+    dAs = [zeros(Float64, size(nn.layers[l].W, 2), batch_size) for l in 2:L]
     dWs = [zeros(Float64, size(l.W)) for l in nn.layers]
     dbs = [zeros(Float64, size(l.b)) for l in nn.layers]
     Y_batch = zeros(Float64, 1, batch_size)

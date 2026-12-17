@@ -1,9 +1,27 @@
+"""
+    DenseLayer
+
+This is a layer of the neural net - the two expected components are the weights
+`W` and the biases `b`. When the layer is the last in line, its `is_output`
+field is `true`. This is important as we are always using a sigmoid activation
+on the output, so this is used internally in a few places.
+
+YOU SHOULD NEVER HAVE TO THINK ABOUT IT DURING PACKAGE USE.
+"""
 mutable struct DenseLayer
     W::Matrix{Float64}
     b::Vector{Float64}
     is_output::Bool
 end
 
+"""
+    OptimizerState
+
+This is where we store the current best weights and biases, in order to revert
+back to a good place in case of early stopping.
+
+YOU SHOULD NEVER HAVE TO THINK ABOUT IT DURING PACKAGE USE.
+"""
 struct OptimizerState
     mW::Vector{Matrix{Float64}}
     mb::Vector{Vector{Float64}}
@@ -11,6 +29,46 @@ struct OptimizerState
     vb::Vector{Vector{Float64}}
 end
 
+"""
+    TrainingWorkspace
+
+Pre-allocated working memory for the training of a neural network. This is ONLY
+used for training, and this is, more or less, the midden. The trash heap. The
+refuse pile of pre-allocated memory. It makes things go brrr and makes me cry.
+
+YOU SHOULD NEVER HAVE TO THINK ABOUT IT DURING PACKAGE USE.
+
+Buckle up.
+
+`As::Vector{Matrix{Float64}}` is the post-activation matrices for each layer,
+i.e. what comes _out_ of each layer. The first entry is the mini-batch currently
+under evaluation.
+
+`Zs::Vector{Matrix{Float64}}` is the pre-activation linear outputs for each
+layer i.e. what goes _into_ the next step. Again, this is for the mini-batch
+currently under evaluation.
+
+`masks::Vector{Matrix{Float64}}` is the dropout scaling masks for each hidden
+layer, so that each dropped unit has a 0, and each non-dropped unit has 1 / (1 -
+dropout). This is updated at every forward pass for a minibatch under
+evaluation.
+
+
+`dZs::Vector{Matrix{Float64}}` is the pre-activation error gradients, and
+`dAs::Vector{Matrix{Float64}}` is the post-activation error gradients.
+
+`dWs::Vector{Matrix{Float64}}` is the accumulated mini-batch weight gradients
+(one for each layer, specifically one for the `W` field of each layer), and
+`dbs::Vector{Vector{Float64}}` is the same thing for biases (`b`).
+
+`Y_batch::Matrix{Float64}` is the labels for the active mini-batch.
+
+`perm::Vector{Int}` is the order of the permutation vector of training sample
+indices, this gets shuffled at every epoch (super duper important for SGD).
+
+`eval_buf_a::Matrix{Float64}` and `eval_buf_b::Matrix{Float64}` are
+pre-allocated buffer to avoid allocations during the loss propagation.
+"""
 struct TrainingWorkspace
     As::Vector{Matrix{Float64}}
     Zs::Vector{Matrix{Float64}}
@@ -302,7 +360,8 @@ end
     _load_batch!(ws::TrainingWorkspace, X_tr::Matrix{Float64}, Y_tr::Matrix{Float64}, idx::AbstractVector{Int})
 
 Copy columns indexed by idx from X_tr and Y_tr into the pre-allocated batch
-buffers ws.As[1] and ws.Y_batch without allocating slices.
+buffers ws.As[1] and ws.Y_batch without allocating slices. This is not super
+pretty, and spoiler alert, it is about to get much, much worse.
 """
 function _load_batch!(
     ws::TrainingWorkspace,
@@ -325,8 +384,10 @@ end
 """
     _forward_pass!(ws::TrainingWorkspace, nn::NeuralNetwork, m::Int, rng::AbstractRNG)
 
-Execute an in-place forward pass over the first m columns of ws.As[1],
-updating ws.Zs, ws.As, and inverted dropout ws.masks without heap allocations.
+Execute an in-place forward pass over the first m columns of ws.As[1], updating
+ws.Zs, ws.As, and inverted dropout ws.masks without heap allocations. The
+masking info on the layer is retained across the epochs and re-used every time.
+This is done through a view to avoid extra allocations.
 """
 function _forward_pass!(
     ws::TrainingWorkspace,
@@ -363,9 +424,10 @@ end
 """
     _bce_loss(ws::TrainingWorkspace, nn::NeuralNetwork, X_eval::Matrix{Float64}, Y_eval::Matrix{Float64})
 
-Compute mean deterministic Binary Cross-Entropy (BCE) loss on standardized inputs
-X_eval and labels Y_eval using pre-allocated ping-pong buffers in ws with zero
-heap allocations.
+Compute mean deterministic Binary Cross-Entropy (BCE) loss on standardized
+inputs X_eval and labels Y_eval using pre-allocated ping-pong buffers in ws with
+zero heap allocations. I hate this part, kinda, but this is required to make it
+fast / sparse.
 """
 function _bce_loss(
     ws::TrainingWorkspace,
@@ -398,11 +460,15 @@ function _bce_loss(
     end
     return loss / n_eval
 end
+
 """
     _clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
 
 Rescale all accumulated weight and bias gradients (ws.dWs, ws.dbs) in-place
-whenever their global L2 norm exceeds clip_norm.
+whenever their global L2 norm exceeds clip_norm. This is actually important here
+as we are likely to work on datasets where there is a substantial amount of
+noise as a consequence of both environmental stochasticity, low data volume,
+pseudo-absences, and low certainty about feature-outcome relationship.
 """
 function _clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
     clip_norm <= 0.0 && return nothing
@@ -429,8 +495,9 @@ end
 """
     _update_layer!(layer::DenseLayer, state::OptimizerState, l::Int, dW::Matrix{Float64}, db::Vector{Float64}, nn::NeuralNetwork, step::Int)
 
-Apply decoupled L2 weight decay (when nn.weight_decay > 0.0) and one in-place
-parameter update step to layer l using :adam, :momentum, or :sgd.
+Apply decoupled L2 weight decay (when `nn.weight_decay > 0.0`) and one in-place
+parameter update step to layer `l` using `:adam`, `:momentum`, or `:sgd`. The
+default optimizer is `:adam`.
 """
 function _update_layer!(
     layer::DenseLayer,
@@ -468,9 +535,9 @@ end
 """
     _backward_and_update!(ws::TrainingWorkspace, nn::NeuralNetwork, state::OptimizerState, m::Int, step::Int)
 
-Backpropagate binary cross-entropy gradients in-place over the active batch size m,
-apply global gradient norm clipping if enabled, and update layer parameters via
-_update_layer!.
+Backpropagate binary cross-entropy gradients in-place over the active batch size
+`m`, apply global gradient norm clipping if enabled, and update layer parameters
+via `_update_layer!`.
 """
 function _backward_and_update!(
     ws::TrainingWorkspace,
@@ -517,9 +584,9 @@ end
 """
     train!(nn::NeuralNetwork, y::Vector{Bool}, X::Matrix{T}; rng=Random.default_rng(), kwargs...)
 
-Standardize input features to mean 0 and variance 1, initialize nn for size(X, 1)
-features, and train on binary labels y with optional validation-based early stopping
-and loss history recording (nn.record).
+Standardize input features to mean 0 and variance 1, initialize the first layer of `nn.layers` as `size(X, 1)`
+features, and train on binary labels `y` with optional validation-based early stopping
+and loss history recording (optional, uses `nn.record`).
 """
 function SDeMo.train!(
     nn::NeuralNetwork,
@@ -596,7 +663,7 @@ end
     StatsAPI.predict(nn::NeuralNetwork, x::Vector{T})
 
 Standardize feature vector x using stored training statistics and return the
-predicted presence probability.
+predicted presence probability. This is the single-instance method.
 """
 function StatsAPI.predict(nn::NeuralNetwork, x::Vector{T}) where {T<:Number}
     @assert !isempty(nn.layers) "Network has not been trained yet. Call train! first."
@@ -613,7 +680,7 @@ end
     StatsAPI.predict(nn::NeuralNetwork, X::Matrix{T})
 
 Standardize feature matrix X using stored training statistics and return
-predicted presence probabilities for all columns.
+predicted presence probabilities for all columns. This is the batch method.
 """
 function StatsAPI.predict(nn::NeuralNetwork, X::Matrix{T}) where {T<:Number}
     @assert !isempty(nn.layers) "Network has not been trained yet. Call train! first."

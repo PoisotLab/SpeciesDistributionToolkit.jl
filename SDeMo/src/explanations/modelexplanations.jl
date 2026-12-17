@@ -457,6 +457,23 @@ end
     @test last(x) == 14.
 end
 
+@testitem "We can do PDP explanations with only some instances for real" begin
+    model = SDM(RawData, NaiveBayes, SDeMo.__demodata()...)
+    variables!(model, [1, 12])
+    train!(model)
+
+    xne, yne = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=findall(!, labels(model)))
+    xpo, ypo = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=findall(labels(model)))
+    xfu, yfu = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=:)
+    @test length(xne) == length(xpo) == length(xfu) == 3
+    for i in eachindex(yne)
+        @test yne[i] != ypo[i]
+        @test yne[i] != yfu[i]
+        @test ypo[i] != yfu[i]
+    end
+end
+
+
 @testitem "We can measure inflated partial responses" begin
     model = SDM(RawData, NaiveBayes, SDeMo.__demodata()...)
     variables!(model, [1, 12])

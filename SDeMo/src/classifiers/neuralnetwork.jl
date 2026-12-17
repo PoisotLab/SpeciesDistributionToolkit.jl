@@ -140,7 +140,6 @@ Base.@kwdef mutable struct NeuralNetwork <: Classifier
     β₁::Float64 = 0.9
     β₂::Float64 = 0.999
     batch_size::Int = 32
-    validation_split::Float64 = 0.15
     patience::Int = 25
     min_delta::Float64 = 1e-4
     record::Bool = false
@@ -165,7 +164,6 @@ hyperparameters(::Type{NeuralNetwork}) = (
     :β₁,
     :β₂,
     :batch_size,
-    :validation_split,
     :patience,
     :min_delta,
     :record,
@@ -184,7 +182,6 @@ function _validate_nn_config(nn::NeuralNetwork, y::Vector{Bool}, X::AbstractMatr
     @assert nn.weight_decay >= 0.0 "weight_decay must be non-negative."
     @assert nn.clip_norm >= 0.0 "clip_norm must be non-negative."
     @assert nn.optimizer in (:adam, :momentum, :sgd) "optimizer must be :adam, :momentum, or :sgd."
-    @assert 0.0 <= nn.validation_split < 0.5 "validation_split must be in [0.0, 0.5)."
     @assert nn.patience >= 1 "patience must be at least 1."
     @assert nn.min_delta >= 0.0 "min_delta must be non-negative."
     @assert length(y) == size(X, 2) "Number of labels must match columns of X."
@@ -224,35 +221,6 @@ function _fit_standardizer!(
         end
     end
     return X_std
-end
-
-"""
-    _split_train_val(y::Vector{Bool}, validation_split::Float64, rng::AbstractRNG)
-
-Partition sample indices `1:length(y)` into stratified training and validation index
-vectors when `validation_split > 0.0` and enough samples exist.
-"""
-function _split_train_val(y::Vector{Bool}, validation_split::Float64, rng::AbstractRNG)
-    n_samples = length(y)
-    if validation_split <= 0.0 || n_samples < 10
-        return collect(1:n_samples), Int[]
-    end
-
-    pos_idx = findall(y)
-    neg_idx = findall(!, y)
-    shuffle!(rng, pos_idx)
-    shuffle!(rng, neg_idx)
-
-    n_val_pos = floor(Int, length(pos_idx) * validation_split)
-    n_val_neg = floor(Int, length(neg_idx) * validation_split)
-
-    if n_val_pos + n_val_neg == 0
-        return collect(1:n_samples), Int[]
-    end
-
-    val_idx = vcat(pos_idx[1:n_val_pos], neg_idx[1:n_val_neg])
-    train_idx = vcat(pos_idx[(n_val_pos+1):end], neg_idx[(n_val_neg+1):end])
-    return train_idx, val_idx
 end
 
 """
@@ -341,9 +309,9 @@ function _init_workspace(
     end
 
     Zs = [zeros(Float64, size(l.W, 1), batch_size) for l in nn.layers]
-    masks = [zeros(Float64, size(nn.layers[l].W, 1), batch_size) for l in 1:max(0, L-1)]
+    masks = [zeros(Float64, size(l.W, 1), batch_size) for l in 1:max(0, L-1)]
     dZs = [zeros(Float64, size(l.W, 1), batch_size) for l in nn.layers]
-    dAs = [zeros(Float64, size(nn.layers[l].W, 2), batch_size) for l in 2:L]
+    dAs = [zeros(Float64, size(l.W, 2), batch_size) for l in 2:L]
     dWs = [zeros(Float64, size(l.W)) for l in nn.layers]
     dbs = [zeros(Float64, size(l.b)) for l in nn.layers]
     Y_batch = zeros(Float64, 1, batch_size)
@@ -602,19 +570,18 @@ function SDeMo.train!(
     if nn.record
         sizehint!(nn.history.training, nn.epochs)
     end
-    input_dim = size(X, 1)
-    train_idx, val_idx = _split_train_val(y, nn.validation_split, rng)
-    n_train = length(train_idx)
-    n_val = length(val_idx)
-    X_std = _fit_standardizer!(nn, X, train_idx)
-    X_tr = X_std[:, train_idx]
-    Y_tr = reshape(Float64.(y[train_idx]), 1, n_train)
-    has_val = n_val > 0
+    input_dim, n_train = size(X)
+    X_tr = _fit_standardizer!(nn, X, 1:n_train)
+    Y_tr = reshape(Float64.(y), 1, n_train)
+    Xt = get(kwargs, :Xt, nothing)
+    yt = get(kwargs, :yt, nothing)
+    has_val = !isnothing(Xt) && !isnothing(yt) && !isempty(yt)
+    n_val = has_val ? length(yt) : 0
     if nn.record && has_val
         sizehint!(nn.history.validation, nn.epochs)
     end
-    X_val = has_val ? X_std[:, val_idx] : Matrix{Float64}(undef, input_dim, 0)
-    Y_val = has_val ? reshape(Float64.(y[val_idx]), 1, n_val) : Matrix{Float64}(undef, 1, 0)
+    X_val = has_val ? (Float64.(Xt) .- nn.μ) ./ nn.σ : Matrix{Float64}(undef, input_dim, 0)
+    Y_val = has_val ? reshape(Float64.(yt), 1, n_val) : Matrix{Float64}(undef, 1, 0)
     _init_layers!(nn, input_dim, rng)
     state = _init_optimizer_state(nn)
     bs = min(nn.batch_size, n_train)
@@ -719,7 +686,6 @@ end
         :β₁,
         :β₂,
         :batch_size,
-        :validation_split,
         :patience,
         :min_delta,
         :record,
@@ -728,7 +694,6 @@ end
     @test hyperparameters(NeuralNetwork(), :weight_decay) == 0.0
     @test hyperparameters(NeuralNetwork(), :clip_norm) == 0.0
     @test hyperparameters(NeuralNetwork(), :optimizer) == :adam
-    @test hyperparameters(NeuralNetwork(), :validation_split) == 0.15
     @test hyperparameters(NeuralNetwork(), :patience) == 25
     @test hyperparameters(NeuralNetwork(), :record) == false
     nn = NeuralNetwork()
@@ -768,9 +733,9 @@ end
     @test isempty(classifier(sdm_default).history.validation)
     sdm_tracked = SDM(RawData, NeuralNetwork, X, y)
     hyperparameters!(classifier(sdm_tracked), :epochs, 40)
-    hyperparameters!(classifier(sdm_tracked), :validation_split, 0.2)
     hyperparameters!(classifier(sdm_tracked), :record, true)
-    train!(sdm_tracked)
+    folds = holdout(sdm_tracked)
+    train!(sdm_tracked; training=folds[1])
     hist = classifier(sdm_tracked).history
     @test !isempty(hist.training)
     @test length(hist.training) == length(hist.validation)
@@ -814,10 +779,10 @@ end
     X, y, C = SDeMo.__demodata()
     sdm = SDM(RawData, NeuralNetwork, X, y)
     hyperparameters!(classifier(sdm), :dropout, 0.15)
-    hyperparameters!(classifier(sdm), :validation_split, 0.2)
     hyperparameters!(classifier(sdm), :patience, 5)
     hyperparameters!(classifier(sdm), :epochs, 500)
-    train!(sdm)
+    folds = holdout(sdm)
+    train!(sdm; training=folds[1])
     @test threshold(sdm) != 0.5
 end
 

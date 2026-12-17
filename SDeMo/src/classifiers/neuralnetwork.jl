@@ -25,18 +25,19 @@ struct TrainingWorkspace
     eval_buf_b::Matrix{Float64}
 end
 
-# Built-in activation functions
+# Activation functions for the neural network -- these include clamping when required
 sigmoid(z) = 1.0 / (1.0 + exp(-clamp(z, -500.0, 500.0)))
 relu(z) = max(0.0, z)
 leaky_relu(z) = z > 0.0 ? z : 0.01 * z
 swish(z) = z * sigmoid(z)
 
 """
-    _activation_deriv(f::Function, z::Float64) -> Float64
+    _activation_deriv(f::Function, z::Float64)
 
-Compute the derivative of activation function `f` evaluated at pre-activation `z`.
-Uses exact analytical derivatives for `relu`, `leaky_relu`, `sigmoid`, `tanh`, and
-`swish`, falling back to central finite differences for custom functions.
+Compute the derivative of activation function `f` evaluated at pre-activation
+`z`. Uses exact analytical derivatives for `relu`, `leaky_relu`, `sigmoid`,
+`tanh`, and `swish`, but falls back to central finite differences for functions
+that are not part of this list.
 """
 function _activation_deriv(f::Function, z::Float64)
     if f === relu
@@ -66,29 +67,29 @@ training and prediction, and supports validation-based early stopping, decoupled
 L2 weight decay, and global L2 gradient norm clipping.
 
 Supported `:optimizer` values are `:adam` (default), `:momentum`, and `:sgd`.
-Set `:record_loss = true` to populate `loss_history` (`train` and `validation` BCE curves)
+Set `:record = true` to populate `history` (`train` and `validation` BCE curves)
 during `train!`.
 """
 Base.@kwdef mutable struct NeuralNetwork <: Classifier
     hidden_layers::Vector{Int} = [16, 8]
     activation::Function = relu
-    dropout_rate::Float64 = 0.0
+    dropout::Float64 = 0.0
     weight_decay::Float64 = 0.0
     clip_norm::Float64 = 0.0
     optimizer::Symbol = :adam
     epochs::Int = 500
-    lr::Float64 = 0.005
-    beta1::Float64 = 0.9
-    beta2::Float64 = 0.999
+    η::Float64 = 0.005
+    β₁::Float64 = 0.9
+    β₂::Float64 = 0.999
     batch_size::Int = 32
     validation_split::Float64 = 0.15
     patience::Int = 25
     min_delta::Float64 = 1e-4
-    record_loss::Bool = false
-    feature_means::Vector{Float64} = Float64[]
-    feature_stds::Vector{Float64} = Float64[]
-    loss_history::NamedTuple{(:train, :validation),Tuple{Vector{Float64},Vector{Float64}}} = (
-        train=Float64[],
+    record::Bool = false
+    μ::Vector{Float64} = Float64[]
+    σ::Vector{Float64} = Float64[]
+    history::NamedTuple{(:training, :validation),Tuple{Vector{Float64},Vector{Float64}}} = (
+        training=Float64[],
         validation=Float64[],
     )
     layers::Vector{DenseLayer} = DenseLayer[]
@@ -97,19 +98,19 @@ end
 hyperparameters(::Type{NeuralNetwork}) = (
     :hidden_layers,
     :activation,
-    :dropout_rate,
+    :dropout,
     :weight_decay,
     :clip_norm,
     :optimizer,
     :epochs,
-    :lr,
-    :beta1,
-    :beta2,
+    :η,
+    :β₁,
+    :β₂,
     :batch_size,
     :validation_split,
     :patience,
     :min_delta,
-    :record_loss,
+    :record,
 )
 
 Base.zero(::Type{NeuralNetwork}) = 0.5
@@ -121,7 +122,7 @@ Validate hyperparameter values and verify that sample counts match between `X` a
 """
 function _validate_nn_config(nn::NeuralNetwork, y::Vector{Bool}, X::AbstractMatrix)
     @assert all(>(0), nn.hidden_layers) "All hidden layer sizes must be positive integers."
-    @assert 0.0 <= nn.dropout_rate < 1.0 "dropout_rate must be in [0.0, 1.0)."
+    @assert 0.0 <= nn.dropout < 1.0 "dropout must be in [0.0, 1.0)."
     @assert nn.weight_decay >= 0.0 "weight_decay must be non-negative."
     @assert nn.clip_norm >= 0.0 "clip_norm must be non-negative."
     @assert nn.optimizer in (:adam, :momentum, :sgd) "optimizer must be :adam, :momentum, or :sgd."
@@ -136,7 +137,7 @@ end
     _fit_standardizer!(nn::NeuralNetwork, X::AbstractMatrix, train_idx::AbstractVector{Int})
 
 Compute per-feature mean and standard deviation across `train_idx` columns of `X`,
-store them in `nn.feature_means` and `nn.feature_stds`, and return a standardized
+store them in `nn.μ` and `nn.σ`, and return a standardized
 `Float64` matrix for the full dataset `X`.
 """
 function _fit_standardizer!(
@@ -145,8 +146,8 @@ function _fit_standardizer!(
     train_idx::AbstractVector{Int},
 )
     input_dim, n_samples = size(X)
-    resize!(nn.feature_means, input_dim)
-    resize!(nn.feature_stds, input_dim)
+    resize!(nn.μ, input_dim)
+    resize!(nn.σ, input_dim)
 
     X_std = Matrix{Float64}(undef, input_dim, n_samples)
     @inbounds for i in 1:input_dim
@@ -155,8 +156,8 @@ function _fit_standardizer!(
         σ = Float64(std(x_tr))
         σ_safe = (isnan(σ) || σ <= 1e-12) ? 1.0 : σ
 
-        nn.feature_means[i] = μ
-        nn.feature_stds[i] = σ_safe
+        nn.μ[i] = μ
+        nn.σ[i] = σ_safe
 
         inv_σ = 1.0 / σ_safe
         for j in 1:n_samples
@@ -290,7 +291,7 @@ function _init_workspace(
     perm = collect(1:n_train)
 
     max_width = maximum(vcat([input_dim], [size(l.W, 1) for l in nn.layers]))
-    eval_cols = nn.record_loss ? max(n_train, n_val) : max(1, n_val)
+    eval_cols = nn.record ? max(n_train, n_val) : max(1, n_val)
     eval_buf_a = zeros(Float64, max_width, eval_cols)
     eval_buf_b = zeros(Float64, max_width, eval_cols)
 
@@ -320,6 +321,7 @@ function _load_batch!(
     end
     return m
 end
+
 """
     _forward_pass!(ws::TrainingWorkspace, nn::NeuralNetwork, m::Int, rng::AbstractRNG)
 
@@ -332,9 +334,9 @@ function _forward_pass!(
     m::Int,
     rng::AbstractRNG,
 )
-    keep_prob = 1.0 - nn.dropout_rate
+    keep_prob = 1.0 - nn.dropout
     inv_keep = 1.0 / keep_prob
-    use_dropout = nn.dropout_rate > 0.0
+    use_dropout = nn.dropout > 0.0
     for l in eachindex(nn.layers)
         layer = nn.layers[l]
         A_prev = @view ws.As[l][:, 1:m]
@@ -357,6 +359,7 @@ function _forward_pass!(
     end
     return nothing
 end
+
 """
     _bce_loss(ws::TrainingWorkspace, nn::NeuralNetwork, X_eval::Matrix{Float64}, Y_eval::Matrix{Float64})
 
@@ -422,6 +425,7 @@ function _clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
     end
     return nothing
 end
+
 """
     _update_layer!(layer::DenseLayer, state::OptimizerState, l::Int, dW::Matrix{Float64}, db::Vector{Float64}, nn::NeuralNetwork, step::Int)
 
@@ -438,26 +442,26 @@ function _update_layer!(
     step::Int,
 )
     if nn.weight_decay > 0.0
-        layer.W .*= (1.0 - nn.lr * nn.weight_decay)
+        layer.W .*= (1.0 - nn.η * nn.weight_decay)
     end
     if nn.optimizer === :adam
         eps = 1e-8
-        state.mW[l] .= nn.beta1 .* state.mW[l] .+ (1.0 - nn.beta1) .* dW
-        state.mb[l] .= nn.beta1 .* state.mb[l] .+ (1.0 - nn.beta1) .* db
-        state.vW[l] .= nn.beta2 .* state.vW[l] .+ (1.0 - nn.beta2) .* (dW .^ 2)
-        state.vb[l] .= nn.beta2 .* state.vb[l] .+ (1.0 - nn.beta2) .* (db .^ 2)
-        bc1 = 1.0 - nn.beta1^step
-        bc2 = 1.0 - nn.beta2^step
-        layer.W .-= nn.lr .* (state.mW[l] ./ bc1) ./ (sqrt.(state.vW[l] ./ bc2) .+ eps)
-        layer.b .-= nn.lr .* (state.mb[l] ./ bc1) ./ (sqrt.(state.vb[l] ./ bc2) .+ eps)
+        state.mW[l] .= nn.β₁ .* state.mW[l] .+ (1.0 - nn.β₁) .* dW
+        state.mb[l] .= nn.β₁ .* state.mb[l] .+ (1.0 - nn.β₁) .* db
+        state.vW[l] .= nn.β₂ .* state.vW[l] .+ (1.0 - nn.β₂) .* (dW .^ 2)
+        state.vb[l] .= nn.β₂ .* state.vb[l] .+ (1.0 - nn.β₂) .* (db .^ 2)
+        bc1 = 1.0 - nn.β₁^step
+        bc2 = 1.0 - nn.β₂^step
+        layer.W .-= nn.η .* (state.mW[l] ./ bc1) ./ (sqrt.(state.vW[l] ./ bc2) .+ eps)
+        layer.b .-= nn.η .* (state.mb[l] ./ bc1) ./ (sqrt.(state.vb[l] ./ bc2) .+ eps)
     elseif nn.optimizer === :momentum
-        state.mW[l] .= nn.beta1 .* state.mW[l] .+ dW
-        state.mb[l] .= nn.beta1 .* state.mb[l] .+ db
-        layer.W .-= nn.lr .* state.mW[l]
-        layer.b .-= nn.lr .* state.mb[l]
+        state.mW[l] .= nn.β₁ .* state.mW[l] .+ dW
+        state.mb[l] .= nn.β₁ .* state.mb[l] .+ db
+        layer.W .-= nn.η .* state.mW[l]
+        layer.b .-= nn.η .* state.mb[l]
     else # :sgd
-        layer.W .-= nn.lr .* dW
-        layer.b .-= nn.lr .* db
+        layer.W .-= nn.η .* dW
+        layer.b .-= nn.η .* db
     end
     return nothing
 end
@@ -477,7 +481,7 @@ function _backward_and_update!(
 )
     L = length(nn.layers)
     inv_m = 1.0 / m
-    use_dropout = nn.dropout_rate > 0.0
+    use_dropout = nn.dropout > 0.0
     dZ_out = @view ws.dZs[L][:, 1:m]
     A_out = @view ws.As[L+1][:, 1:m]
     Y_curr = @view ws.Y_batch[:, 1:m]
@@ -515,7 +519,7 @@ end
 
 Standardize input features to mean 0 and variance 1, initialize nn for size(X, 1)
 features, and train on binary labels y with optional validation-based early stopping
-and loss history recording (nn.record_loss).
+and loss history recording (nn.record).
 """
 function SDeMo.train!(
     nn::NeuralNetwork,
@@ -525,10 +529,10 @@ function SDeMo.train!(
     kwargs...
 ) where {T<:Number}
     _validate_nn_config(nn, y, X)
-    empty!(nn.loss_history.train)
-    empty!(nn.loss_history.validation)
-    if nn.record_loss
-        sizehint!(nn.loss_history.train, nn.epochs)
+    empty!(nn.history.training)
+    empty!(nn.history.validation)
+    if nn.record
+        sizehint!(nn.history.training, nn.epochs)
     end
     input_dim = size(X, 1)
     train_idx, val_idx = _split_train_val(y, nn.validation_split, rng)
@@ -538,8 +542,8 @@ function SDeMo.train!(
     X_tr = X_std[:, train_idx]
     Y_tr = reshape(Float64.(y[train_idx]), 1, n_train)
     has_val = n_val > 0
-    if nn.record_loss && has_val
-        sizehint!(nn.loss_history.validation, nn.epochs)
+    if nn.record && has_val
+        sizehint!(nn.history.validation, nn.epochs)
     end
     X_val = has_val ? X_std[:, val_idx] : Matrix{Float64}(undef, input_dim, 0)
     Y_val = has_val ? reshape(Float64.(y[val_idx]), 1, n_val) : Matrix{Float64}(undef, 1, 0)
@@ -561,13 +565,13 @@ function SDeMo.train!(
             _forward_pass!(ws, nn, m, rng)
             _backward_and_update!(ws, nn, state, m, step)
         end
-        if nn.record_loss
-            push!(nn.loss_history.train, _bce_loss(ws, nn, X_tr, Y_tr))
+        if nn.record
+            push!(nn.history.training, _bce_loss(ws, nn, X_tr, Y_tr))
         end
         if has_val
             val_loss = _bce_loss(ws, nn, X_val, Y_val)
-            if nn.record_loss
-                push!(nn.loss_history.validation, val_loss)
+            if nn.record
+                push!(nn.history.validation, val_loss)
             end
             if val_loss < best_loss - nn.min_delta
                 best_loss = val_loss
@@ -596,8 +600,8 @@ predicted presence probability.
 """
 function StatsAPI.predict(nn::NeuralNetwork, x::Vector{T}) where {T<:Number}
     @assert !isempty(nn.layers) "Network has not been trained yet. Call train! first."
-    @assert length(x) == length(nn.feature_means) "Input feature count does not match trained network."
-    a = (Float64.(x) .- nn.feature_means) ./ nn.feature_stds
+    @assert length(x) == length(nn.μ) "Input feature count does not match trained network."
+    a = (Float64.(x) .- nn.μ) ./ nn.σ
     for layer in nn.layers
         z = layer.W * a .+ layer.b
         a = layer.is_output ? sigmoid.(z) : nn.activation.(z)
@@ -613,8 +617,8 @@ predicted presence probabilities for all columns.
 """
 function StatsAPI.predict(nn::NeuralNetwork, X::Matrix{T}) where {T<:Number}
     @assert !isempty(nn.layers) "Network has not been trained yet. Call train! first."
-    @assert size(X, 1) == length(nn.feature_means) "Input feature count does not match trained network."
-    A = (Float64.(X) .- nn.feature_means) ./ nn.feature_stds
+    @assert size(X, 1) == length(nn.μ) "Input feature count does not match trained network."
+    A = (Float64.(X) .- nn.μ) ./ nn.σ
     Z_buf = Matrix{Float64}(undef, 0, 0)
     for layer in nn.layers
         out_dim = size(layer.W, 1)
@@ -638,19 +642,19 @@ end
     @test hyperparameters(NeuralNetwork) == (
         :hidden_layers,
         :activation,
-        :dropout_rate,
+        :dropout,
         :weight_decay,
         :clip_norm,
         :optimizer,
         :epochs,
-        :lr,
-        :beta1,
-        :beta2,
+        :η,
+        :β₁,
+        :β₂,
         :batch_size,
         :validation_split,
         :patience,
         :min_delta,
-        :record_loss,
+        :record,
     )
     @test hyperparameters(NeuralNetwork(), :hidden_layers) == [16, 8]
     @test hyperparameters(NeuralNetwork(), :weight_decay) == 0.0
@@ -658,22 +662,22 @@ end
     @test hyperparameters(NeuralNetwork(), :optimizer) == :adam
     @test hyperparameters(NeuralNetwork(), :validation_split) == 0.15
     @test hyperparameters(NeuralNetwork(), :patience) == 25
-    @test hyperparameters(NeuralNetwork(), :record_loss) == false
+    @test hyperparameters(NeuralNetwork(), :record) == false
     nn = NeuralNetwork()
     hyperparameters!(nn, :hidden_layers, [32, 16])
-    hyperparameters!(nn, :dropout_rate, 0.2)
+    hyperparameters!(nn, :dropout, 0.2)
     hyperparameters!(nn, :weight_decay, 1e-3)
     hyperparameters!(nn, :clip_norm, 1.0)
     hyperparameters!(nn, :optimizer, :momentum)
     hyperparameters!(nn, :patience, 10)
-    hyperparameters!(nn, :record_loss, true)
+    hyperparameters!(nn, :record, true)
     @test hyperparameters(nn, :hidden_layers) == [32, 16]
-    @test hyperparameters(nn, :dropout_rate) == 0.2
+    @test hyperparameters(nn, :dropout) == 0.2
     @test hyperparameters(nn, :weight_decay) == 1e-3
     @test hyperparameters(nn, :clip_norm) == 1.0
     @test hyperparameters(nn, :optimizer) == :momentum
     @test hyperparameters(nn, :patience) == 10
-    @test hyperparameters(nn, :record_loss) == true
+    @test hyperparameters(nn, :record) == true
 end
 
 @testitem "We can train a NeuralNetwork SDM with weight decay and gradient clipping" begin
@@ -687,23 +691,23 @@ end
     @test all(isfinite, predict(sdm; threshold=false))
 end
 
-@testitem "We can optionally record loss_history during NeuralNetwork training" begin
+@testitem "We can optionally record history during NeuralNetwork training" begin
     X, y, C = SDeMo.__demodata()
     sdm_default = SDM(RawData, NeuralNetwork, X, y)
     hyperparameters!(classifier(sdm_default), :epochs, 40)
     train!(sdm_default)
-    @test isempty(classifier(sdm_default).loss_history.train)
-    @test isempty(classifier(sdm_default).loss_history.validation)
+    @test isempty(classifier(sdm_default).history.training)
+    @test isempty(classifier(sdm_default).history.validation)
     sdm_tracked = SDM(RawData, NeuralNetwork, X, y)
     hyperparameters!(classifier(sdm_tracked), :epochs, 40)
     hyperparameters!(classifier(sdm_tracked), :validation_split, 0.2)
-    hyperparameters!(classifier(sdm_tracked), :record_loss, true)
+    hyperparameters!(classifier(sdm_tracked), :record, true)
     train!(sdm_tracked)
-    hist = classifier(sdm_tracked).loss_history
-    @test !isempty(hist.train)
-    @test length(hist.train) == length(hist.validation)
-    @test length(hist.train) <= 40
-    @test hist.train[end] < hist.train[1]
+    hist = classifier(sdm_tracked).history
+    @test !isempty(hist.training)
+    @test length(hist.training) == length(hist.validation)
+    @test length(hist.training) <= 40
+    @test hist.training[end] < hist.training[1]
 end
 
 @testitem "We can declare a NeuralNetwork SDM" begin
@@ -723,8 +727,8 @@ end
     train!(sdm)
     @test threshold(sdm) != 0.5
     @test length(classifier(sdm).layers) == 3
-    @test length(classifier(sdm).feature_means) == size(X, 1)
-    @test all(>(0), classifier(sdm).feature_stds)
+    @test length(classifier(sdm).μ) == size(X, 1)
+    @test all(>(0), classifier(sdm).σ)
 end
 
 @testitem "We can train a NeuralNetwork SDM with different optimizers" begin
@@ -741,7 +745,7 @@ end
 @testitem "We can train a NeuralNetwork SDM with early stopping and dropout" begin
     X, y, C = SDeMo.__demodata()
     sdm = SDM(RawData, NeuralNetwork, X, y)
-    hyperparameters!(classifier(sdm), :dropout_rate, 0.15)
+    hyperparameters!(classifier(sdm), :dropout, 0.15)
     hyperparameters!(classifier(sdm), :validation_split, 0.2)
     hyperparameters!(classifier(sdm), :patience, 5)
     hyperparameters!(classifier(sdm), :epochs, 500)

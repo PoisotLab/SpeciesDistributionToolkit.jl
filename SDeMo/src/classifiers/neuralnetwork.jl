@@ -133,7 +133,7 @@ function _validate_nn_config(nn::NeuralNetwork, y::Vector{Bool}, X::AbstractMatr
 end
 
 """
-    _fit_standardizer!(nn::NeuralNetwork, X::AbstractMatrix, train_idx::AbstractVector{Int}) -> Matrix{Float64}
+    _fit_standardizer!(nn::NeuralNetwork, X::AbstractMatrix, train_idx::AbstractVector{Int})
 
 Compute per-feature mean and standard deviation across `train_idx` columns of `X`,
 store them in `nn.feature_means` and `nn.feature_stds`, and return a standardized
@@ -167,7 +167,7 @@ function _fit_standardizer!(
 end
 
 """
-    _split_train_val(y::Vector{Bool}, validation_split::Float64, rng::AbstractRNG) -> Tuple{Vector{Int}, Vector{Int}}
+    _split_train_val(y::Vector{Bool}, validation_split::Float64, rng::AbstractRNG)
 
 Partition sample indices `1:length(y)` into stratified training and validation index
 vectors when `validation_split > 0.0` and enough samples exist.
@@ -223,7 +223,7 @@ function _init_layers!(nn::NeuralNetwork, input_dim::Int, rng::AbstractRNG)
 end
 
 """
-    _snapshot_layers(layers::Vector{DenseLayer}) -> Vector{DenseLayer}
+    _snapshot_layers(layers::Vector{DenseLayer})
 
 Create a deep copy of `layers` to preserve the best weights encountered during
 early-stopping validation monitoring.
@@ -246,7 +246,7 @@ function _restore_layers!(dst::Vector{DenseLayer}, src::Vector{DenseLayer})
 end
 
 """
-    _init_optimizer_state(nn::NeuralNetwork) -> OptimizerState
+    _init_optimizer_state(nn::NeuralNetwork)
 
 Allocate zero-initialized first (`mW`, `mb`) and second (`vW`, `vb`) moment buffers
 matching the shapes of all layers in `nn`.
@@ -261,7 +261,7 @@ function _init_optimizer_state(nn::NeuralNetwork)
 end
 
 """
-    _init_workspace(nn::NeuralNetwork, input_dim::Int, n_train::Int, n_val::Int, batch_size::Int) -> TrainingWorkspace
+    _init_workspace(nn::NeuralNetwork, input_dim::Int, n_train::Int, n_val::Int, batch_size::Int)
 
 Pre-allocate all forward/backward activation buffers, gradient accumulators,
 evaluation ping-pong buffers, and batch views for zero-allocation training iterations.
@@ -298,7 +298,8 @@ function _init_workspace(
 end
 
 """
-_load_batch!(ws::TrainingWorkspace, X_tr::Matrix{Float64}, Y_tr::Matrix{Float64}, idx::AbstractVector{Int}) -> Int
+    _load_batch!(ws::TrainingWorkspace, X_tr::Matrix{Float64}, Y_tr::Matrix{Float64}, idx::AbstractVector{Int})
+
 Copy columns indexed by idx from X_tr and Y_tr into the pre-allocated batch
 buffers ws.As[1] and ws.Y_batch without allocating slices.
 """
@@ -320,7 +321,8 @@ function _load_batch!(
     return m
 end
 """
-_forward_pass!(ws::TrainingWorkspace, nn::NeuralNetwork, m::Int, rng::AbstractRNG)
+    _forward_pass!(ws::TrainingWorkspace, nn::NeuralNetwork, m::Int, rng::AbstractRNG)
+
 Execute an in-place forward pass over the first m columns of ws.As[1],
 updating ws.Zs, ws.As, and inverted dropout ws.masks without heap allocations.
 """
@@ -356,7 +358,8 @@ function _forward_pass!(
     return nothing
 end
 """
-_bce_loss(ws::TrainingWorkspace, nn::NeuralNetwork, X_eval::Matrix{Float64}, Y_eval::Matrix{Float64}) -> Float64
+    _bce_loss(ws::TrainingWorkspace, nn::NeuralNetwork, X_eval::Matrix{Float64}, Y_eval::Matrix{Float64})
+
 Compute mean deterministic Binary Cross-Entropy (BCE) loss on standardized inputs
 X_eval and labels Y_eval using pre-allocated ping-pong buffers in ws with zero
 heap allocations.
@@ -393,7 +396,8 @@ function _bce_loss(
     return loss / n_eval
 end
 """
-_clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
+    _clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
+
 Rescale all accumulated weight and bias gradients (ws.dWs, ws.dbs) in-place
 whenever their global L2 norm exceeds clip_norm.
 """
@@ -419,7 +423,8 @@ function _clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
     return nothing
 end
 """
-_update_layer!(layer::DenseLayer, state::OptimizerState, l::Int, dW::Matrix{Float64}, db::Vector{Float64}, nn::NeuralNetwork, step::Int)
+    _update_layer!(layer::DenseLayer, state::OptimizerState, l::Int, dW::Matrix{Float64}, db::Vector{Float64}, nn::NeuralNetwork, step::Int)
+
 Apply decoupled L2 weight decay (when nn.weight_decay > 0.0) and one in-place
 parameter update step to layer l using :adam, :momentum, or :sgd.
 """
@@ -457,7 +462,8 @@ function _update_layer!(
     return nothing
 end
 """
-_backward_and_update!(ws::TrainingWorkspace, nn::NeuralNetwork, state::OptimizerState, m::Int, step::Int)
+    _backward_and_update!(ws::TrainingWorkspace, nn::NeuralNetwork, state::OptimizerState, m::Int, step::Int)
+
 Backpropagate binary cross-entropy gradients in-place over the active batch size m,
 apply global gradient norm clipping if enabled, and update layer parameters via
 _update_layer!.
@@ -505,7 +511,8 @@ function _backward_and_update!(
     return nothing
 end
 """
-train!(nn::NeuralNetwork, y::Vector{Bool}, X::Matrix{T}; rng=Random.default_rng(), kwargs...)
+    train!(nn::NeuralNetwork, y::Vector{Bool}, X::Matrix{T}; rng=Random.default_rng(), kwargs...)
+
 Standardize input features to mean 0 and variance 1, initialize nn for size(X, 1)
 features, and train on binary labels y with optional validation-based early stopping
 and loss history recording (nn.record_loss).

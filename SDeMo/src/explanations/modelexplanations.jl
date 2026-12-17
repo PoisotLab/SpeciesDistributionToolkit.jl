@@ -346,12 +346,16 @@ function explainmodel(
 end
 
 """
-    explainmodel(PartialDependence, model, variable, x; kwargs...)
+    explainmodel(PartialDependence, model, variable, x; instances=:, kwargs...)
 
 Returns the partial dependence curve of the model for a given variable, which is
 evaluated at all values given by `x`.
 
 The result is returned as a tuple `x, response`.
+
+The `instances` keyword is used to indicate which instances should be used in
+the plot. Using `findall(labels(model))` would, for example, only return the PDP
+for the positive instances.
 
 All other `kwargs...` are passed to `predict`.
 """
@@ -360,18 +364,19 @@ function explainmodel(
     model::T,
     variable::Integer,
     x::Vector{<:Real};
+    instances=:,
     kwargs...,
 ) where {T <: AbstractSDM}
     CPs = [
         last(explainmodel(CeterisParibus, model, variable, i, x; kwargs...))
-        for i in eachindex(labels(model))
+        for i in eachindex(labels(model))[instances]
     ]
     y = reduce(.+, CPs) ./ length(CPs)
     return (x, y)
 end
 
 """
-    explainmodel(PartialDependence, model, variable::Tuple{Int, Int}, x, y; kwargs...)
+    explainmodel(PartialDependence, model, variable::Tuple{Int, Int}, x, y; instances=:, kwargs...)
 
 Returns the partial dependence curve of the model for a given pair of variables,
 which is evaluated at all values given by `x` and `y`.
@@ -386,11 +391,12 @@ function explainmodel(
     variable::Tuple{Integer, Integer},
     x::Vector{<:Real},
     y::Vector{<:Real};
+    instances=:,
     kwargs...,
 ) where {T <: AbstractSDM}
     CPs = [
         last(explainmodel(CeterisParibus, model, variable, i, x, y; kwargs...))
-        for i in eachindex(labels(model))
+        for i in eachindex(labels(model))[instances]
     ]
     z = reduce(.+, CPs) ./ length(CPs)
     return (x, y, z)
@@ -424,6 +430,28 @@ end
     train!(model)
 
     x, y = explainmodel(PartialResponse, model, 1, [10., 12., 14.])
+    @test length(x) == 3
+    @test first(x) == 10.
+    @test last(x) == 14.
+end
+
+@testitem "We can do PDP explanations with all instances" begin
+    model = SDM(RawData, NaiveBayes, SDeMo.__demodata()...)
+    variables!(model, [1, 12])
+    train!(model)
+
+    x, y = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=:)
+    @test length(x) == 3
+    @test first(x) == 10.
+    @test last(x) == 14.
+end
+
+@testitem "We can do PDP explanations with only some instances" begin
+    model = SDM(RawData, NaiveBayes, SDeMo.__demodata()...)
+    variables!(model, [1, 12])
+    train!(model)
+
+    x, y = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=findall(!, labels(model)))
     @test length(x) == 3
     @test first(x) == 10.
     @test last(x) == 14.

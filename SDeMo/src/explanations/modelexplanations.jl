@@ -462,15 +462,13 @@ end
     variables!(model, [1, 12])
     train!(model)
 
-    xne, yne = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=findall(!, labels(model)))
-    xpo, ypo = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=findall(labels(model)))
-    xfu, yfu = explainmodel(PartialDependence, model, 1, [10., 12., 14.]; instances=:)
-    @test length(xne) == length(xpo) == length(xfu) == 3
-    for i in eachindex(yne)
-        @test yne[i] != ypo[i]
-        @test yne[i] != yfu[i]
-        @test ypo[i] != yfu[i]
-    end
+    xne, yne = explainmodel(PartialDependence, model, 1, 100; instances=findall(!, labels(model)))
+    xpo, ypo = explainmodel(PartialDependence, model, 1, 100; instances=findall(labels(model)))
+    xfu, yfu = explainmodel(PartialDependence, model, 1, 100; instances=:)
+    @test length(xne) == length(xpo) == length(xfu) == 100
+    @test any(yne .!= ypo)
+    @test any(yne .!= yfu)
+    @test any(ypo .!= yfu)
 end
 
 

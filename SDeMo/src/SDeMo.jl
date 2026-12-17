@@ -125,6 +125,7 @@ export trueskill, markedness, dor, κ, mcc
 export gmean
 export crossentropyloss
 export ci
+export brier
 
 # Variable selection
 include("variables/selection.jl")

@@ -5,13 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `v1.4.0` - 2026-12-XX
+
+- **updated** the docstrings for several key methods
+
 ## `v1.3.5` - 2026-09-08
 
 - **updated** `JSON` dependency to `v1`
 
 ## `v1.3.4` - 2026-08-27
 
-- **added** a `geojson` function to read a GeoJSON file #503
+- **added** a `geojson` function to read a GeoJSON file [#503]
 
 ## `v1.3.3` - 2026-04-08
 
@@ -29,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.3.0`
 
-- **added** ESRI as a data provider
+- **added** `ESRI` as a data provider
 
 ## `v1.2.2`
 
@@ -46,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.1.4`
 
-- **fixed** a bug where the EPA polygons where read with the wrong axis [#485]
+- **fixed** a bug where the `EPA` polygons where read with the wrong axis [#485]
 - **fixed** a bug where the first feature in a plot did not take the keyword argument [#486]
 
 ## `v1.1.3`

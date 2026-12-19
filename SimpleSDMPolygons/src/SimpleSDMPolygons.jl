@@ -71,8 +71,18 @@ export add, clip, intersect, invert, subtract
 getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData} = SimpleSDMDatasets.downloader(pd, args...; kwargs...)
 export getpolygon
 
-# Utility function to read GeoJSON
-geojson(f) = SimpleSDMPolygons._polygonize(GJ.read(f))
+
+"""
+    geojson(f::String)
+
+Read a `json` file containing `geojson` data. This is the main mechanism to import your own polygon data into `SpeciesDistributionToolkit`.
+"""
+function geojson(f::String)
+    if isfile(f)
+        return SimpleSDMPolygons._polygonize(GJ.read(f))
+    end
+    throw(ArgumentError("The file $f does not exist or is not readable."))
+end
 export geojson
 
 end # module PolygonInterface

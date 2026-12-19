@@ -34,7 +34,7 @@ export Land, Oceans, Lakes, Countries, Places, Ecoregions, Bioregions, ParksAndP
 
 include(joinpath("types", "providers.jl"))
 export PolygonProvider
-export EPA, NaturalEarth, OpenStreetMap, GADM, Resolve, OneEarth, ESRI
+export EPA, ESRI, GADM, NaturalEarth, OneEarth, OpenStreetMap, Resolve
 
 include(joinpath("types", "filetypes.jl"))
 
@@ -42,7 +42,7 @@ include(joinpath("types", "specifiers.jl"))
 export PolygonData
 
 include(joinpath("types", "geometry.jl"))
-export FeatureCollection, Feature, Polygon, MultiPolygon
+export Feature, FeatureCollection, MultiPolygon, Polygon
 export getname, uniqueproperties
 
 # These are overloaded from SimpleSDMDatasets
@@ -65,7 +65,7 @@ include(joinpath("operations", "subtract.jl"))
 include(joinpath("operations", "invert.jl"))
 include(joinpath("operations", "clip.jl"))
 include(joinpath("operations", "intersect.jl"))
-export add, subtract, intersect, invert, clip
+export add, clip, intersect, invert, subtract
 
 # Utility function to download a polygon
 getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData} = SimpleSDMDatasets.downloader(pd, args...; kwargs...)

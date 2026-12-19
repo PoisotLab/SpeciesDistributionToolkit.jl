@@ -108,6 +108,11 @@ Base.iterate(fc::FeatureCollection, i) = iterate(fc.features, i)
 
 getname(fc::FeatureCollection) = getname.(fc.features)
 
+"""
+    uniqueproperties(fc::FeatureCollection)
+
+Shows the properties that are contained within a given `FeatureCollection`. The properties are returned as a dictionary that maps the property to all its possible values. The features that match a given property/value pair can be selected with `fc[key => value]`. If one of the properties is _exactly_ `"Name"`, then the features can be queried directly with `fc[value]`.
+"""
 function uniqueproperties(fc::FeatureCollection)
     propkeys = collect(keys(fc[1].properties))
     return Dict([k => unique([f.properties[k] for f in fc]) for k in propkeys])
@@ -150,7 +155,7 @@ function boundingbox(fc::FeatureCollection; padding = 0.0)
     return _padbbox(l, r, b, t, padding)
 end
 
-# This is (somehow) that most straightforward way to take an ArchGDAL geometry without an associated CRS and add one to it. Don't ask. 
+# This is (somehow) that most straightforward way to take an ArchGDAL geometry without an associated CRS and add one to it. Don't ask.
 function _add_crs(geom::AG.IGeometry, target_crs)
     source_crs = isnothing(GI.crs(geom)) ? AG.importEPSG(4326) : AG.importCRS(GI.crs(geom))
     AG.createcoordtrans(source_crs, target_crs) do transform
@@ -159,7 +164,7 @@ function _add_crs(geom::AG.IGeometry, target_crs)
 end
 
 # --------------------------------------------------------------
-# Handle conversion from GeoJSON 
+# Handle conversion from GeoJSON
 # --------------------------------------------------------------
 function _polygonize(mp::GJ.MultiPolygon)
     agdal_mp = AG.createmultipolygon(GI.coordinates(mp))

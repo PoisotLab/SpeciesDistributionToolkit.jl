@@ -30,7 +30,7 @@ const _ONEEARTH_CODES = Dict([r.Code => Dict("Region" => String(r.Region), "Subr
 
 include(joinpath("types", "datasets.jl"))
 export PolygonDataset
-export Land, Oceans, Lakes, Countries, Places, Ecoregions, Bioregions, ParksAndProtected
+export Bioregions, Countries, Ecoregions, Lakes, Land, Oceans, ParksAndProtected, Places
 
 include(joinpath("types", "providers.jl"))
 export PolygonProvider
@@ -67,7 +67,11 @@ include(joinpath("operations", "clip.jl"))
 include(joinpath("operations", "intersect.jl"))
 export add, clip, intersect, invert, subtract
 
-# Utility function to download a polygon
+"""
+    getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData}
+
+This function returns any supported geometry from a given `PolygonData` provider. Arguments and keyword arguments vary for all polygon data providers, and are passed to the `downloader` function.
+"""
 getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData} = SimpleSDMDatasets.downloader(pd, args...; kwargs...)
 export getpolygon
 

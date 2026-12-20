@@ -13,7 +13,7 @@ using ZipArchives
 using Proj
 using GeoJSON
 using HTTP
-using DataFrames, CSV
+using CSV, DataFrames
 
 using TestItems
 
@@ -30,11 +30,11 @@ const _ONEEARTH_CODES = Dict([r.Code => Dict("Region" => String(r.Region), "Subr
 
 include(joinpath("types", "datasets.jl"))
 export PolygonDataset
-export Land, Oceans, Lakes, Countries, Places, Ecoregions, Bioregions, ParksAndProtected
+export Bioregions, Countries, Ecoregions, Lakes, Land, Oceans, ParksAndProtected, Places
 
 include(joinpath("types", "providers.jl"))
 export PolygonProvider
-export EPA, NaturalEarth, OpenStreetMap, GADM, Resolve, OneEarth, ESRI
+export EPA, ESRI, GADM, NaturalEarth, OneEarth, OpenStreetMap, Resolve
 
 include(joinpath("types", "filetypes.jl"))
 
@@ -42,13 +42,14 @@ include(joinpath("types", "specifiers.jl"))
 export PolygonData
 
 include(joinpath("types", "geometry.jl"))
-export FeatureCollection, Feature, Polygon, MultiPolygon
+export Line, MultiLine, MultiPolygon, Polygon
+export Feature, FeatureCollection
 export getname, uniqueproperties
 
 # These are overloaded from SimpleSDMDatasets
-include("overloads/interface.jl")
-include("overloads/downloader.jl")
-include("overloads/keychecker.jl")
+include(joinpath("overloads", "interface.jl"))
+include(joinpath("overloads", "downloader.jl"))
+include(joinpath("overloads", "keychecker.jl"))
 
 # List of providers
 include(joinpath("providers", "epa.jl"))
@@ -65,14 +66,31 @@ include(joinpath("operations", "subtract.jl"))
 include(joinpath("operations", "invert.jl"))
 include(joinpath("operations", "clip.jl"))
 include(joinpath("operations", "intersect.jl"))
-export add, subtract, intersect, invert, clip
+export add, clip, intersect, invert, subtract
 
-# Utility function to download a polygon
+include(joinpath("operations", "buffer.jl"))
+export buffer
+
+"""
+    getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData}
+
+This function returns any supported geometry from a given `PolygonData` provider. Arguments and keyword arguments vary for all polygon data providers, and are passed to the `downloader` function.
+"""
 getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData} = SimpleSDMDatasets.downloader(pd, args...; kwargs...)
 export getpolygon
 
-# Utility function to read GeoJSON
-geojson(f) = SimpleSDMPolygons._polygonize(GJ.read(f))
+
+"""
+    geojson(f::String)
+
+Read a `json` file containing `geojson` data. This is the main mechanism to import your own polygon data into `SpeciesDistributionToolkit`.
+"""
+function geojson(f::String)
+    if isfile(f)
+        return SimpleSDMPolygons._polygonize(GJ.read(f))
+    end
+    throw(ArgumentError("The file $f does not exist or is not readable."))
+end
 export geojson
 
 end # module PolygonInterface

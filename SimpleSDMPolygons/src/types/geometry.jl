@@ -44,10 +44,61 @@ GI.extent(::GI.MultiPolygonTrait, geom::MultiPolygon)::GI.Extents.Extent =
 
 const POLY_AND_MP = Union{Polygon, MultiPolygon}
 
+
+"""
+    Line
+"""
+struct Line <: AbstractGeometry
+    geometry::AG.IGeometry{AG.wkbLineString}
+end
+
+# GeoInterface trait implementation for LineString
+GI.isgeometry(::Line)::Bool = true
+GI.geomtrait(::Line) = GI.LineStringTrait()
+GI.ngeom(::GI.LineStringTrait, geom::Line)::Integer = GI.ngeom(geom.geometry)
+GI.getgeom(::GI.LineStringTrait, geom::Line, i) = GI.getgeom(geom.geometry, i)
+GI.crs(::GI.LineStringTrait, geom::Line) = GI.crs(geom.geometry)
+GI.extent(::GI.LineStringTrait, geom::Line)::GI.Extents.Extent = GI.extent(geom.geometry)
+
+function Line(coords::Vector{<:Tuple{<:Real, <:Real}})
+    target_crs = AG.importEPSG(4326)
+    return Line(_add_crs(AG.createlinestring(coords), target_crs))
+end
+
+Line(coords::Tuple{<:Real, <:Real}...) = Line(collect(coords))
+
+
+"""
+    MultiLine
+"""
+struct MultiLine <: AbstractGeometry
+    geometry::AG.IGeometry{AG.wkbMultiLineString}
+end
+
+# GeoInterface trait implementation for MultiLineString
+GI.isgeometry(::MultiLine)::Bool = true
+GI.geomtrait(::MultiLine) = GI.MultiLineStringTrait()
+GI.ngeom(::GI.MultiLineStringTrait, geom::MultiLine)::Integer = GI.ngeom(geom.geometry)
+GI.getgeom(::GI.MultiLineStringTrait, geom::MultiLine, i) = GI.getgeom(geom.geometry, i)
+GI.crs(::GI.MultiLineStringTrait, geom::MultiLine) = GI.crs(geom.geometry)
+GI.extent(::GI.MultiLineStringTrait, geom::MultiLine)::GI.Extents.Extent = GI.extent(geom.geometry)
+
+function MultiLine(lines::Vector{<:Vector{<:Tuple{<:Real, <:Real}}})
+    target_crs = AG.importEPSG(4326)
+    return MultiLine(_add_crs(AG.createmultilinestring(lines), target_crs))
+end
+MultiLine(lines::Vector{<:Tuple{<:Real, <:Real}}...) = MultiLine(collect(lines))
+MultiLine(lines::Line...) = MultiLine(collect(lines))
+function MultiLine(lines::Vector{Line})
+    target_crs = AG.importEPSG(4326)
+    coords = [GI.coordinates(l.geometry) for l in lines]
+    return MultiLine(_add_crs(AG.createmultilinestring(coords), target_crs))
+end
+
 """
     Feature
 """
-struct Feature{T <: Union{Polygon, MultiPolygon}} <: AbstractGeometry
+struct Feature{T <: Union{Polygon, MultiPolygon, Line, MultiLine}} <: AbstractGeometry
     geometry::T
     properties::Dict
 end
@@ -108,6 +159,11 @@ Base.iterate(fc::FeatureCollection, i) = iterate(fc.features, i)
 
 getname(fc::FeatureCollection) = getname.(fc.features)
 
+"""
+    uniqueproperties(fc::FeatureCollection)
+
+Shows the properties that are contained within a given `FeatureCollection`. The properties are returned as a dictionary that maps the property to all its possible values. The features that match a given property/value pair can be selected with `fc[key => value]`. If one of the properties is _exactly_ `"Name"`, then the features can be queried directly with `fc[value]`.
+"""
 function uniqueproperties(fc::FeatureCollection)
     propkeys = collect(keys(fc[1].properties))
     return Dict([k => unique([f.properties[k] for f in fc]) for k in propkeys])
@@ -150,7 +206,7 @@ function boundingbox(fc::FeatureCollection; padding = 0.0)
     return _padbbox(l, r, b, t, padding)
 end
 
-# This is (somehow) that most straightforward way to take an ArchGDAL geometry without an associated CRS and add one to it. Don't ask. 
+# This is (somehow) that most straightforward way to take an ArchGDAL geometry without an associated CRS and add one to it. Don't ask.
 function _add_crs(geom::AG.IGeometry, target_crs)
     source_crs = isnothing(GI.crs(geom)) ? AG.importEPSG(4326) : AG.importCRS(GI.crs(geom))
     AG.createcoordtrans(source_crs, target_crs) do transform
@@ -159,7 +215,7 @@ function _add_crs(geom::AG.IGeometry, target_crs)
 end
 
 # --------------------------------------------------------------
-# Handle conversion from GeoJSON 
+# Handle conversion from GeoJSON
 # --------------------------------------------------------------
 function _polygonize(mp::GJ.MultiPolygon)
     agdal_mp = AG.createmultipolygon(GI.coordinates(mp))
@@ -175,6 +231,20 @@ function _polygonize(poly::GJ.Polygon)
     return Polygon(agdal_poly)
 end
 
+function _polygonize(line::GJ.LineString)
+    agdal_line = AG.createlinestring(GI.coordinates(line))
+    target_crs = AG.importEPSG(4326)
+    _add_crs(agdal_line, target_crs)
+    return Line(agdal_line)
+end
+
+function _polygonize(mline::GJ.MultiLineString)
+    agdal_mline = AG.createmultilinestring(GI.coordinates(mline))
+    target_crs = AG.importEPSG(4326)
+    _add_crs(agdal_mline, target_crs)
+    return MultiLine(agdal_mline)
+end
+
 function _polygonize(feat::GJ.Feature)
     return Feature(
         _polygonize(GJ.geometry(feat)),
@@ -184,4 +254,148 @@ end
 
 function _polygonize(collec::GJ.FeatureCollection)
     return FeatureCollection(_polygonize.(GJ.features(collec)))
+end
+
+# ----------------- TESTS
+@testitem "We can define MultiLine" begin
+    coords1 = [(0.0, 0.0), (1.0, 1.0)]
+    coords2 = [(2.0, 2.0), (3.0, 1.0), (4.0, 3.0)]
+
+    l1 = Line(coords1)
+    l2 = Line(coords2)
+
+    # Constructors
+    ml_vec_coords = MultiLine([coords1, coords2])
+    ml_varargs_coords = MultiLine(coords1, coords2)
+    ml_vec_lines = MultiLine([l1, l2])
+    ml_varargs_lines = MultiLine(l1, l2)
+    ml_single_line = MultiLine(l1)
+
+    for ml in (ml_vec_coords, ml_varargs_coords, ml_vec_lines, ml_varargs_lines)
+        @test ml isa SimpleSDMPolygons.AbstractGeometry
+        @test SimpleSDMPolygons.GI.isgeometry(ml) == true
+        @test SimpleSDMPolygons.GI.geomtrait(ml) == SimpleSDMPolygons.GI.MultiLineStringTrait()
+        @test SimpleSDMPolygons.GI.ngeom(ml) == 2
+        @test !isnothing(SimpleSDMPolygons.GI.crs(ml))
+        @test SimpleSDMPolygons.GI.extent(ml) == SimpleSDMPolygons.GI.Extents.Extent(X=(0.0, 4.0), Y=(0.0, 3.0))
+    end
+
+    # Single Line constructor
+    @test ml_single_line isa MultiLine
+    @test SimpleSDMPolygons.GI.ngeom(ml_single_line) == 1
+    @test SimpleSDMPolygons.GI.extent(ml_single_line) == SimpleSDMPolygons.GI.extent(l1)
+end
+
+@testitem "We can define Line" begin
+    coords_vec = [(0.0, 0.0), (1.0, 1.0), (2.0, 0.0)]
+    l1 = Line(coords_vec)
+    l2 = Line((0.0, 0.0), (1.0, 1.0), (2.0, 0.0))
+
+    @test l1 isa SimpleSDMPolygons.AbstractGeometry
+    @test l2 isa SimpleSDMPolygons.AbstractGeometry
+
+    # GeoInterface traits
+    @test SimpleSDMPolygons.GI.isgeometry(l1) == true
+    @test SimpleSDMPolygons.GI.geomtrait(l1) == SimpleSDMPolygons.GI.LineStringTrait()
+    @test SimpleSDMPolygons.GI.ngeom(l1) == 3
+    @test SimpleSDMPolygons.GI.getgeom(l1, 1) isa Any
+    @test SimpleSDMPolygons.GI.extent(l1) == SimpleSDMPolygons.GI.Extents.Extent(X=(0.0, 2.0), Y=(0.0, 1.0))
+
+    # CRS check (EPSG:4326)
+    @test !isnothing(SimpleSDMPolygons.GI.crs(l1))
+
+    # Both constructors produce equivalent geometries
+    @test SimpleSDMPolygons.GI.ngeom(l1) == SimpleSDMPolygons.GI.ngeom(l2)
+    @test SimpleSDMPolygons.GI.extent(l1) == SimpleSDMPolygons.GI.extent(l2)
+end
+
+@testitem "We can _polygonize Line and MultiLine data" begin
+    # LineString
+    gj_line = SimpleSDMPolygons.GJ.read("""{"type":"LineString","coordinates":[[0.0,0.0],[1.0,1.0],[2.0,0.0]]}""")
+    line = SimpleSDMPolygons._polygonize(gj_line)
+
+    @test line isa Line
+    @test SimpleSDMPolygons.GI.geomtrait(line) == SimpleSDMPolygons.GI.LineStringTrait()
+    @test SimpleSDMPolygons.GI.ngeom(line) == 3
+    @test SimpleSDMPolygons.GI.extent(line) == SimpleSDMPolygons.GI.Extents.Extent(X=(0.0, 2.0), Y=(0.0, 1.0))
+    @test !isnothing(SimpleSDMPolygons.GI.crs(line))
+
+    # MultiLineString
+    gj_mline = SimpleSDMPolygons.GJ.read("""{"type":"MultiLineString","coordinates":[[[0.0,0.0],[1.0,1.0]],[[2.0,2.0],[3.0,1.0],[4.0,3.0]]]}""")
+    mline = SimpleSDMPolygons._polygonize(gj_mline)
+
+    @test mline isa MultiLine
+    @test SimpleSDMPolygons.GI.geomtrait(mline) == SimpleSDMPolygons.GI.MultiLineStringTrait()
+    @test SimpleSDMPolygons.GI.ngeom(mline) == 2
+    @test SimpleSDMPolygons.GI.extent(mline) == SimpleSDMPolygons.GI.Extents.Extent(X=(0.0, 4.0), Y=(0.0, 3.0))
+    @test !isnothing(SimpleSDMPolygons.GI.crs(mline))
+
+    # Feature wrapping LineString
+    gj_feat = SimpleSDMPolygons.GJ.read("""
+    {
+        "type": "Feature",
+        "geometry": {"type":"LineString","coordinates":[[0.0,0.0],[1.0,1.0]]},
+        "properties": {"name": "trail"}
+    }
+    """)
+    feat = SimpleSDMPolygons._polygonize(gj_feat)
+
+    @test feat isa Feature
+    @test feat.geometry isa Line # adjust field name if different in your Feature struct
+
+    # FeatureCollection mixing LineString and MultiLineString
+    gj_fc = SimpleSDMPolygons.GJ.read("""
+    {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type":"LineString","coordinates":[[0.0,0.0],[1.0,1.0]]},
+                "properties": {"id": 1}
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type":"MultiLineString","coordinates":[[[0.0,0.0],[1.0,1.0]],[[2.0,2.0],[3.0,3.0]]]},
+                "properties": {"id": 2}
+            }
+        ]
+    }
+    """)
+    fc = SimpleSDMPolygons._polygonize(gj_fc)
+
+    @test fc isa FeatureCollection
+    @test SimpleSDMPolygons.GI.ngeom(fc) == 2
+    @test length(fc) == 2
+end
+
+@testitem "We can fetch and polygonize Rivière Rigaud (MultiLine) from OpenStreetMap" begin
+    url = "https://nominatim.openstreetmap.org/search?q=Rivi%C3%A8re+Rigaud&format=geojson&polygon_geojson=1&limit=1"
+    io = IOBuffer()
+    SimpleSDMPolygons.Downloads.download(url, io; headers = ["User-Agent" => "SimpleSDMPolygons-tests/1.0"])
+    seekstart(io)
+
+    gj_fc = SimpleSDMPolygons.GJ.read(io)
+    @test length(gj_fc) >= 1
+
+    fc = SimpleSDMPolygons._polygonize(gj_fc)
+    @test fc isa SimpleSDMPolygons.FeatureCollection
+    @test length(fc) >= 1
+    @test fc[1].geometry isa Union{SimpleSDMPolygons.Line, SimpleSDMPolygons.MultiLine}
+    @test !isnothing(SimpleSDMPolygons.GI.crs(fc))
+end
+
+@testitem "We can fetch and polygonize Rue Jean Talon (Line) from OpenStreetMap" begin
+    url = "https://nominatim.openstreetmap.org/search?q=Rue+Jean+Talon&format=geojson&polygon_geojson=1&limit=1"
+    io = IOBuffer()
+    SimpleSDMPolygons.Downloads.download(url, io; headers = ["User-Agent" => "SimpleSDMPolygons-tests/1.0"])
+    seekstart(io)
+
+    gj_fc = SimpleSDMPolygons.GJ.read(io)
+    @test length(gj_fc) >= 1
+
+    fc = SimpleSDMPolygons._polygonize(gj_fc)
+    @test fc isa SimpleSDMPolygons.FeatureCollection
+    @test length(fc) >= 1
+    @test fc[1].geometry isa Union{SimpleSDMPolygons.Line, SimpleSDMPolygons.MultiLine}
+    @test !isnothing(SimpleSDMPolygons.GI.crs(fc))
 end

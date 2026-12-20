@@ -13,7 +13,7 @@ using ZipArchives
 using Proj
 using GeoJSON
 using HTTP
-using DataFrames, CSV
+using CSV, DataFrames
 
 using TestItems
 

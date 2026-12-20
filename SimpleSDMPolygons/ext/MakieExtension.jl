@@ -6,10 +6,16 @@ else
     using ..Makie, ..SimpleSDMPolygons
 end
 
-const SSP_TYPES = Union{Polygon,MultiPolygon,Feature}
-const GEOM_TYPES = Union{Polygon,MultiPolygon}
+const POLY_TYPES = Union{Polygon,MultiPolygon}
+const LINE_TYPES = Union{Line,MultiLine}
+const GEOM_TYPES = Union{POLY_TYPES,LINE_TYPES}
+const SSP_TYPES = Union{GEOM_TYPES,Feature}
 
 function Makie.convert_arguments(P::Makie.NoConversion, fc::FeatureCollection)
+    return Makie.convert_arguments(P, fc.features)
+end
+
+function Makie.convert_arguments(P::Makie.PointBased, fc::FeatureCollection)
     return Makie.convert_arguments(P, fc.features)
 end
 
@@ -22,9 +28,9 @@ function Makie.convert_arguments(P::Makie.NoConversion, t::SSP_TYPES)
 end
 
 _nonempty_geometry(f::Feature) = _nonempty_geometry(f.geometry)
-_nonempty_geometry(p::GEOM_TYPES) = !SimpleSDMPolygons.AG.isempty(p.geometry)
+_nonempty_geometry(g::GEOM_TYPES) = !SimpleSDMPolygons.AG.isempty(g.geometry)
 
-for plot_type in (:lines, :poly)
+for (plot_type, valid_geoms) in ((:lines, GEOM_TYPES), (:poly, POLY_TYPES))
     mutating_plot = Symbol(String(plot_type) * "!")
     eval(quote
         function Makie.$plot_type(fc::FeatureCollection; kwargs...)
@@ -56,7 +62,7 @@ for plot_type in (:lines, :poly)
             end
         end
 
-        function Makie.$plot_type(g::GEOM_TYPES; kwargs...)
+        function Makie.$plot_type(g::$valid_geoms; kwargs...)
             if !_nonempty_geometry(g)
                 return nothing
             end
@@ -64,20 +70,18 @@ for plot_type in (:lines, :poly)
             return fig
         end
 
-        function Makie.$mutating_plot(ax, g::GEOM_TYPES; kwargs...)
+        function Makie.$mutating_plot(ax, g::$valid_geoms; kwargs...)
             if _nonempty_geometry(g)
                 $mutating_plot(ax, g.geometry; kwargs...)
             end
         end
 
-        function Makie.$mutating_plot(g::GEOM_TYPES; kwargs...)
+        function Makie.$mutating_plot(g::$valid_geoms; kwargs...)
             if _nonempty_geometry(g)
                 $mutating_plot(g.geometry; kwargs...)
             end
         end
-
-    end
-    )
+    end)
 end
 
 end

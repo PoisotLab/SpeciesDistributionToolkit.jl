@@ -42,13 +42,14 @@ include(joinpath("types", "specifiers.jl"))
 export PolygonData
 
 include(joinpath("types", "geometry.jl"))
-export Feature, FeatureCollection, MultiPolygon, Polygon
+export Line, MultiLine, MultiPolygon, Polygon
+export Feature, FeatureCollection
 export getname, uniqueproperties
 
 # These are overloaded from SimpleSDMDatasets
-include("overloads/interface.jl")
-include("overloads/downloader.jl")
-include("overloads/keychecker.jl")
+include(joinpath("overloads", "interface.jl"))
+include(joinpath("overloads", "downloader.jl"))
+include(joinpath("overloads", "keychecker.jl"))
 
 # List of providers
 include(joinpath("providers", "epa.jl"))
@@ -66,6 +67,9 @@ include(joinpath("operations", "invert.jl"))
 include(joinpath("operations", "clip.jl"))
 include(joinpath("operations", "intersect.jl"))
 export add, clip, intersect, invert, subtract
+
+include(joinpath("operations", "buffer.jl"))
+export buffer
 
 """
     getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData}

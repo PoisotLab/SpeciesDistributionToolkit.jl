@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.4.0` - 2026-12-XX
 
+- **added** support for `Line` and `MultiLine`
+- **added** a `buffer` function to turn a `Line` or a `MultiLine` into a polygon
 - **updated** the docstrings for several key methods
 
 ## `v1.3.5` - 2026-09-08

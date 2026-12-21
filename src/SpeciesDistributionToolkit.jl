@@ -51,7 +51,7 @@ include("polygons/polygons.jl")
 include("polygons/zonal.jl")
 include("polygons/mosaic.jl")
 export trim
-export zone, byzone
+export byzone, zone
 
 # Tessellation
 include("tessellation/squares.jl")
@@ -89,7 +89,7 @@ function graticulegrid! end
 function graticulebox end
 function graticulebox! end
 function enlargelimits! end
-export graticulebox, graticulebox!, graticulegrid, graticulegrid!, enlargelimits!
+export enlargelimits!, graticulebox, graticulebox!, graticulegrid, graticulegrid!
 
 # Bivariate extension
 function bivariate end
@@ -101,7 +101,8 @@ StevensBluePurple(::Number) = nothing
 StevensBlueGreen(::Number) = nothing
 StevensYellowPurple(::Number) = nothing
 ArcMapOrangeBlue(::Number) = nothing
-export StevensBlueGreen, StevensBluePurple, StevensRedBlue, StevensYellowPurple, ArcMapOrangeBlue
+export ArcMapOrangeBlue, StevensBlueGreen, StevensBluePurple, StevensRedBlue,
+    StevensYellowPurple
 export bivariate, bivariate!, bivariatelegend, bivariatelegend!
 
 # VSUP extension

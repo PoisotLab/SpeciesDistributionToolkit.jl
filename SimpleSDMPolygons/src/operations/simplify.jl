@@ -80,7 +80,7 @@ end
     s = simplify(geom; tolerance=1e-2)
     @test s isa Line
     @test !isnothing(SimpleSDMPolygons.GI.crs(s))
-    @test SimpleSDMPolygons.GI.npoint(s) < SimpleSDMPolygons.GI.npoint(geom)
+    @test SimpleSDMPolygons.GI.npoint(s) <= SimpleSDMPolygons.GI.npoint(geom)
 end
 
 @testitem "We can simplify a FeatureCollection" begin

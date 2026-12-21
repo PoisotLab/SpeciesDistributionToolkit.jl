@@ -81,6 +81,20 @@ function SimpleSDMLayers.mask(
     return out
 end
 
+"""
+    OccurrencesInterface.Occurrences(L::SDMLayer{Bool}; entity::String = "")
+
+Convert a boolean `SDMLayer` into an `Occurrences` collection, treating each
+valid cell in `L` as an `Occurrence` record.
+
+Coordinates are extracted from the cell eastings and northings and reprojected
+from the layer's CRS to `EPSG:4326` (longitude/latitude) before constructing
+each `Occurrence`.
+
+The layer `L::SDMLayer{Bool}` is a each non-missing cell value determines the `presence` field (`true` for presence, `false` for absence).
+
+The `entity::String = ""` keyword optinally names every generated `Occurrence`.
+"""
 function OccurrencesInterface.Occurrences(L::SDMLayer{Bool}; entity::String = "")
     E, N = eastings(L), northings(L)
     prj = SpeciesDistributionToolkit._projector(
@@ -97,6 +111,21 @@ function OccurrencesInterface.Occurrences(L::SDMLayer{Bool}; entity::String = ""
     return Occurrences(occ)
 end
 
+"""
+    OccurrencesInterface.Occurrences(L₊::SDMLayer{Bool}, L₋::SDMLayer{Bool}; entity::String = "")
+
+Combine separate presence (`L₊`) and absence (`L₋`) boolean `SDMLayer`s into a
+single `Occurrences` collection.
+
+The two layers must be spatially compatible (same grid dimensions, extent, and
+projection). Presence records are taken from cells where `L₊` is `true`. Absence
+records are taken from `L₋`: if `L₋` contains both `true` and `false`, only
+`true` cells are used as absences; if `L₋` contains a single unique value, that
+value is treated as active absence locations. Where `L₋` marks an absence, it
+overrides `L₊` and sets the combined cell value to `false`.
+
+The `entity::String = ""` keyword optinally names every generated `Occurrence`.
+"""
 function OccurrencesInterface.Occurrences(
     L₊::SDMLayer{Bool},
     L₋::SDMLayer{Bool};

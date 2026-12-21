@@ -5,14 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## `v1.9.6` - 2028-12-15
+## `v1.9.7` - 2026-12-21
+
+- **removed** `simplify` which is now exported by the polygons package [#645]
+- **added** a method to `reproject` to use a layer [#641]
+
+## `v1.9.6` - 2026-12-15
 
 - **added** the option to load from STAC within a polygon [#629]
 - **added** a method for `reproject` to take the output of `projection` [#637]
 - **fixed** the documentation for `gainloss` [#628]
 - **removed** `HTTP` and `ZipArchives` from top-level project, as they were not used anymore
 
-## `v1.9.5` - 2028-08-29
+## `v1.9.5` - 2026-08-29
 
 - **added** a `Vector` overload to get multiple layers [#612]
 

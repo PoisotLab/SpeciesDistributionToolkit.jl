@@ -21,9 +21,9 @@ function SDeMo.SDM(
 end
 
 """
-    TODO
+    SDeMo.SDM( ::Type{TF}, ::Type{CF}, predictors::Vector{SDMLayer{T}}, records::OT, ) where { TF <: Transformer, CF <: Classifier, T <: Number, OT <: AbstractOccurrenceCollection, }
 
-Same as above but with a collection
+Returns a SDM based on an array of predictors, and a collection of occurrences.
 """
 function SDeMo.SDM(
     ::Type{TF}, ::Type{CF},
@@ -209,6 +209,6 @@ function SDeMo.explain(
     layers::Vector{T};
     kwargs...,
 ) where {ST <: AbstractSDM, T <: SDMLayer}
-    @warn "The partialresponse function has been deprecated, used explainmodel instead"
+    @warn "The explain function has been deprecated, used explainmodel instead"
     return [explain(sdm, layers, v; kwargs...) for v in variables(sdm)]
 end

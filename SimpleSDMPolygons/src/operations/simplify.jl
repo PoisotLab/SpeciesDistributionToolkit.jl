@@ -78,7 +78,7 @@ end
     geom = first(SimpleSDMPolygons._polygonize(SimpleSDMPolygons.GJ.read(body)).features).geometry
 
     s = simplify(geom; tolerance=1e-2)
-    @test s isa MultiLine
+    @test s isa Line
     @test !isnothing(SimpleSDMPolygons.GI.crs(s))
     @test SimpleSDMPolygons.GI.npoint(s) < SimpleSDMPolygons.GI.npoint(geom)
 end

@@ -68,8 +68,9 @@ include(joinpath("operations", "clip.jl"))
 include(joinpath("operations", "intersect.jl"))
 export add, clip, intersect, invert, subtract
 
+include(joinpath("operations", "simplify.jl"))
 include(joinpath("operations", "buffer.jl"))
-export buffer
+export buffer, simplify
 
 """
     getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData}
@@ -79,6 +80,8 @@ This function returns any supported geometry from a given `PolygonData` provider
 getpolygon(pd::T, args...; kwargs...) where {T<:PolygonData} = SimpleSDMDatasets.downloader(pd, args...; kwargs...)
 export getpolygon
 
+include("wkt.jl")
+export wkt
 
 """
     geojson(f::String)

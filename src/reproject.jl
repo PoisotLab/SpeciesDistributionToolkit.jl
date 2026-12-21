@@ -92,6 +92,16 @@ function reproject(ob, srs::SimpleSDMLayers.AG.ISpatialRef)
     return reproject(ob, proj)
 end
 
+"""
+    reproject(ob, L::SDMLayer)
+
+A generic method that allows `reproject` to work from a layer. The first argument can be any variable that supports
+reprojection.
+"""
+function reproject(ob, L::SDMLayer)
+    return reproject(ob, projection(L))
+end
+
 @testitem "We can reproject based on a string" begin
     occ = OccurrencesInterface.__demodata()
     target = "+proj=eqearth"
@@ -119,6 +129,28 @@ end
     target = projection(l)
     out = reproject(occ, target)
     out2 = reproject(occ, "+proj=eqearth")
+    for i in rand(eachindex(out), 50)
+        @test out[i] == out2[i]
+    end
+end
+
+@testitem "We can reproject with a layer as second argument" begin
+    occ = OccurrencesInterface.__demodata()
+    l = interpolate(SDMLayer(rand(10, 10)), dest="+proj=eqearth")
+    target = projection(l)
+    out = reproject(occ, l)
+    for o in rand(out, 50)
+        @test abs(o[1]) >= 1e5
+    end
+end
+
+@testitem "We can reproject based on the output of projection or a layer with same result" begin
+    occ = OccurrencesInterface.__demodata()
+    l = SDMLayer(rand(10, 10))
+    l = interpolate(l, dest="+proj=eqearth")
+    target = projection(l)
+    out = reproject(occ, l)
+    out2 = reproject(occ, target)
     for i in rand(eachindex(out), 50)
         @test out[i] == out2[i]
     end

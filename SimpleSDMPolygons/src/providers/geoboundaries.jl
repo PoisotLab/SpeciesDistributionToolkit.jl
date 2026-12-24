@@ -9,7 +9,10 @@ root(::PolygonData{GeoBoundaries, Countries}) = "https://www.geoboundaries.org/a
 
 levels(::PolygonData{GeoBoundaries, Countries}) = (0,1,2,3,4,5)
 
-function _geo_boundaries_resource(gbc::PolygonData{GeoBoundaries, Countries}, country="CAN", level=0, simplified=false)
+function _geo_boundaries_resource(gbc::PolygonData{GeoBoundaries, Countries}; country::String="CAN", level::Int=0, simplified::Bool=false)
+    if length(country) != 3
+        throw(ArgumentError("The country must be given as a three-letters ISO code"))
+    end
     uri = root(gbc) * "$(country)/ADM$(level)/"
     try
         f = Downloads.download(uri)
@@ -35,7 +38,7 @@ function source(data::PolygonData{GeoBoundaries, Countries}; country = "CAN", le
 end
 
 function _fields_to_extract(::PolygonData{GeoBoundaries,Countries})
-    Dict(:shapeName=>"Name")
+    return Dict(:shapeName=>"Name")
 end
 
 function postprocess(data::PolygonData{GeoBoundaries,T}, res::R; kw...) where {T,R}

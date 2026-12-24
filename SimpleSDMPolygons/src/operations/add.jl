@@ -1,5 +1,10 @@
 Base.:+(g1::AbstractGeometry, g2::AbstractGeometry) = add(g1, g2)
 
+"""
+    add(fc1::FeatureCollection)
+
+Recursively add all the features in a feature collection together
+"""
 function add(fc1::FeatureCollection)
     agg_feat = fc1.features[begin]
     for feat in fc1.features
@@ -8,12 +13,28 @@ function add(fc1::FeatureCollection)
     return agg_feat
 end
 
+"""
+    add(fc1::FeatureCollection, fc2::FeatureCollection)
+
+Adds the features from two feature collections together. This first recursively adds the features from each feature collection.
+"""
 function add(fc1::FeatureCollection, fc2::FeatureCollection)
     agg_feat = add(fc1)
-    add(agg_feat, fc2)
+    return add(agg_feat, fc2)
 end
 
+"""
+    add(f1::Feature, fc1::FeatureCollection)
+
+Adds a feature to a feature collection -- this adds the feature to the addition of all features from the feature collection.
+"""
 add(f1::Feature, fc1::FeatureCollection) = add(fc1, f1)
+
+"""
+    add(fc1::FeatureCollection, f2::Feature)
+
+Adds a feature to a feature collection -- this adds the feature to the addition of all features from the feature collection.
+"""
 function add(fc1::FeatureCollection, f2::Feature)
     agg_feat = f2
     for feat in fc1

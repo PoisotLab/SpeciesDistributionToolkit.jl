@@ -14,6 +14,7 @@ using Proj
 using GeoJSON
 using HTTP
 using CSV, DataFrames
+import JSON
 
 using TestItems
 
@@ -34,7 +35,7 @@ export Bioregions, Countries, Ecoregions, Lakes, Land, Oceans, ParksAndProtected
 
 include(joinpath("types", "providers.jl"))
 export PolygonProvider
-export EPA, ESRI, GADM, NaturalEarth, OneEarth, OpenStreetMap, Resolve
+export EPA, ESRI, GADM, GeoBoundaries, NaturalEarth, OneEarth, OpenStreetMap, Resolve
 
 include(joinpath("types", "filetypes.jl"))
 
@@ -53,12 +54,13 @@ include(joinpath("overloads", "keychecker.jl"))
 
 # List of providers
 include(joinpath("providers", "epa.jl"))
-include(joinpath("providers", "naturalearth.jl"))
-include(joinpath("providers", "openstreetmap.jl"))
-include(joinpath("providers", "gadm.jl"))
-include(joinpath("providers", "resolve.jl"))
-include(joinpath("providers", "oneearth.jl"))
 include(joinpath("providers", "esri.jl"))
+include(joinpath("providers", "gadm.jl"))
+include(joinpath("providers", "geoboundaries.jl"))
+include(joinpath("providers", "naturalearth.jl"))
+include(joinpath("providers", "oneearth.jl"))
+include(joinpath("providers", "openstreetmap.jl"))
+include(joinpath("providers", "resolve.jl"))
 
 # Operations
 include(joinpath("operations", "add.jl"))

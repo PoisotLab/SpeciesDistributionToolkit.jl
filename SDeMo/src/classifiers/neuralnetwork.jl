@@ -224,7 +224,7 @@ function _fit_standardizer!(
 end
 
 """
-    _init_layers!(nn::NeuralNetwork, input_dim::Int, rng::AbstractRNG) -> NeuralNetwork
+    _init_layers!(nn::NeuralNetwork, input_dim::Int, rng::AbstractRNG)
 
 Initialize `nn.layers` from `input_dim` through `nn.hidden_layers` to a single
 binary output neuron using He scaling for ReLU-family activations and Xavier scaling

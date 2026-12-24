@@ -14,6 +14,7 @@ using Proj
 using GeoJSON
 using HTTP
 using CSV, DataFrames
+import JSON
 
 using TestItems
 

@@ -13,6 +13,9 @@ function _geo_boundaries_resource(gbc::PolygonData{GeoBoundaries, Countries}; co
     if length(country) != 3
         throw(ArgumentError("The country must be given as a three-letters ISO code"))
     end
+    if !(level in level(gbc))
+        throw(ArgumentError("The level must be 0-5"))
+    end
     uri = root(gbc) * "$(country)/ADM$(level)/"
     f = tempname()
     try
@@ -83,7 +86,7 @@ end
 @testitem "We can catch the right errors from GeoBoundaries" begin
     pd = PolygonData(GeoBoundaries, Countries)
 
-    # Invalid country code should fail on download
+    # Invalid country code should fail before download
     @test_throws Exception SimpleSDMPolygons._geo_boundaries_resource(pd, "INVALID_ISO", 0, false)
 
     # Invalid administrative level should fail

@@ -173,7 +173,12 @@ function merge!(dn::DecisionNode)
     return dn
 end
 
-_entropy(x::T) where {T <: AbstractFloat} = -(x * log2(x) + (1.0 - x) * log2(1.0 - x))
+function _entropy(x::T) where {T <: AbstractFloat}
+    if (x == 0.0 || x == 1.0)
+        return 0.0
+    end
+    return -(x * log2(x) + (1.0 - x) * log2(1.0 - x))
+end
 _entropy(x::Vector{Bool}) = _entropy(mean(x))
 
 function twigs(dt::DecisionTree)
@@ -216,12 +221,12 @@ function _information_gain(dn::SDeMo.DecisionNode, X, y)
 end
 
 """
-    prune!(tree, X, y)
+    _prune!(tree, X, y)
 
 This function will take each twig in a tree, and merge the one with the worst
 contribution to information gain.
 """
-function prune!(tree, X, y)
+function _prune!(tree, X, y)
     all_tree_twigs = twigs(tree)
     worst_info, worst_index = Inf, 0
     for i in eachindex(all_tree_twigs)
@@ -258,7 +263,7 @@ function train!(
     end
 
     while length(SDeMo.tips(dt)) > dt.maxnodes
-        prune!(dt, X, y)
+        _prune!(dt, X, y)
     end
 
     return dt

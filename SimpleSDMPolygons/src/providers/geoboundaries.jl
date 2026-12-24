@@ -13,7 +13,7 @@ function _geo_boundaries_resource(gbc::PolygonData{GeoBoundaries, Countries}; co
     if length(country) != 3
         throw(ArgumentError("The country must be given as a three-letters ISO code"))
     end
-    if !(level in level(gbc))
+    if !(level in levels(gbc))
         throw(ArgumentError("The level must be 0-5"))
     end
     uri = root(gbc) * "$(country)/ADM$(level)/"

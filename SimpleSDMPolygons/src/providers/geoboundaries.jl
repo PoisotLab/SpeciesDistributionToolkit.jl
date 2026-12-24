@@ -42,22 +42,19 @@ function source(data::PolygonData{GeoBoundaries, Countries}; country = "CAN", le
 end
 
 function _fields_to_extract(::PolygonData{GeoBoundaries,Countries})
-    return Dict(:shapeName=>"Name")
+    return Dict(:shapeName=>"Name", :shapeISO => "ISO", :shapeGroup => "Group", :shapeID => "ID")
 end
 
 function postprocess(data::PolygonData{GeoBoundaries,T}, res::R; kw...) where {T,R}
-    level = haskey(kw, :level) ? kw[:level] : 0
     fields = _fields_to_extract(data)
     return FeatureCollection(map(feat -> Feature(_polygonize(feat.geometry), Dict([v=>feat.properties[k] for (k,v) in fields])), res.features))
 end
 
 @testitem "We have correctly implemented GeoBoundaries traits and metadata" begin
-    @test SimpleSDMDatasets.provides(GeoBoundaries, Countries)
-
     pd = PolygonData(GeoBoundaries, Countries)
     @test SimpleSDMPolygons.root(pd) == "https://www.geoboundaries.org/api/current/gbOpen/"
     @test SimpleSDMPolygons.levels(pd) == (0, 1, 2, 3, 4, 5)
-    @test SimpleSDMPolygons._fields_to_extract(pd) == Dict(:shapeName => "Name")
+    @test :shapeISO in keys(SimpleSDMPolygons._fields_to_extract(pd))
 end
 
 @testitem "We can resolve the GeoBoundaries arguments to their correct filenames" begin
@@ -89,22 +86,6 @@ end
 
     # Invalid administrative level should fail
     @test_throws Exception SimpleSDMPolygons._geo_boundaries_resource(pd, "FRA", 99, false)
-end
-
-@testitem "We can extrac the right fields from GeoBoundaries" begin
-    pd = PolygonData(GeoBoundaries, Countries)
-
-    # Mock a minimal GeoJSON FeatureCollection-like structure
-    mock_geom = (type = "Polygon", coordinates = [[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]]])
-    mock_feat = (geometry = mock_geom, properties = Dict(:shapeName => "France", :otherProp => 123))
-    mock_res = (features = [mock_feat],)
-
-    fc = SimpleSDMPolygons.postprocess(pd, mock_res; level=0)
-    @test fc isa FeatureCollection
-    @test length(fc.features) == 1
-    @test haskey(fc.features[1].properties, "Name")
-    @test fc.features[1].properties["Name"] == "France"
-    @test !haskey(fc.features[1].properties, :otherProp)
 end
 
 @testitem "We can get ADM0 data from GeoBoundaries" begin

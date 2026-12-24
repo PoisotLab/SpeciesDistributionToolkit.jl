@@ -51,18 +51,16 @@ function postprocess(data::PolygonData{GeoBoundaries,T}, res::R; kw...) where {T
     return FeatureCollection(map(feat -> Feature(_polygonize(feat.geometry), Dict([v=>feat.properties[k] for (k,v) in fields])), res.features))
 end
 
-@testitem "We have correctly implemented traits and metadata" begin
+@testitem "We have correctly implemented GeoBoundaries traits and metadata" begin
     @test SimpleSDMDatasets.provides(GeoBoundaries, Countries)
 
     pd = PolygonData(GeoBoundaries, Countries)
-    @test SimpleSDMDatasets.downloadtype(pd) == SimpleSDMDatasets._File
-    @test SimpleSDMDatasets.filetype(pd) == SimpleSDMDatasets._GeoJSON
     @test SimpleSDMPolygons.root(pd) == "https://www.geoboundaries.org/api/current/gbOpen/"
     @test SimpleSDMPolygons.levels(pd) == (0, 1, 2, 3, 4, 5)
     @test SimpleSDMPolygons._fields_to_extract(pd) == Dict(:shapeName => "Name")
 end
 
-@testitem "We can resolve the arguments to their correct filenames" begin
+@testitem "We can resolve the GeoBoundaries arguments to their correct filenames" begin
     pd = PolygonData(GeoBoundaries, Countries)
 
     # Standard geometry

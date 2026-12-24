@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## `v1.11.1` - 2026-12-23
 
 - **fixed** a bug in the information gain calculation (when using a pure leaf)
+- **fixed** a poorly formatted docstring [#650]
+- **fixed** the tests for null classifiers [#649]
+- **fixed** the name of decision tree internal functions [#651]
 
 ## `v1.11.0` - 2026-12-17
 

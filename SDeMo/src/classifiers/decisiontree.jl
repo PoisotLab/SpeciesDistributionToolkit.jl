@@ -212,7 +212,7 @@ function _information_gain(dn::SDeMo.DecisionNode, X, y)
     e = SDeMo._entropy(yt)
     el = SDeMo._entropy(yl)
     er = SDeMo._entropy(yr)
-    return e - mean(yl) * el - mean(yr) * er
+    return e - (length(yl) / length(yt)) * el - (length(yr) / length(yt)) * er
 end
 
 """

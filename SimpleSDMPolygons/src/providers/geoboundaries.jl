@@ -14,8 +14,9 @@ function _geo_boundaries_resource(gbc::PolygonData{GeoBoundaries, Countries}; co
         throw(ArgumentError("The country must be given as a three-letters ISO code"))
     end
     uri = root(gbc) * "$(country)/ADM$(level)/"
+    f = tempname()
     try
-        f = Downloads.download(uri)
+        Downloads.download(uri, f)
     catch err
         throw(err)
     else

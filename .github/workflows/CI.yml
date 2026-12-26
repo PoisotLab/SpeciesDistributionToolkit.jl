@@ -19,7 +19,7 @@ jobs:
     strategy:
         matrix:
             julia-version: ["1", "lts", "pre"]
-            components: ["Fauxcurrences", "GBIF", "OccurrencesInterface", "Phylopic", "PseudoAbsences", "SDeMo", "SimpleSDMDatasets", "SimpleSDMLayers", "SimpleSDMPolygons"]
+            component: ["Fauxcurrences", "GBIF", "OccurrencesInterface", "Phylopic", "PseudoAbsences", "SDeMo", "SimpleSDMDatasets", "SimpleSDMLayers", "SimpleSDMPolygons"]
     continue-on-error: false
     steps:
       - uses: actions/checkout@v3

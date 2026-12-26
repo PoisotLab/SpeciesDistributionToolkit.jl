@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.10.0` - 2026-12-26
 
+- **updated** the CI workflows and added dependabot
 - **added** Boyce continuous index [#549]
 
 ## `v1.9.7` - 2026-12-21

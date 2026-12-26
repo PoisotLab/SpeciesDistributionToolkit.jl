@@ -142,11 +142,11 @@ end
 
     # Create Occurrences at high-suitability coordinates but also introduces absences
     occs = Occurrences([
-        Occurrence("species", true, (0.2, 0.05)),
-        Occurrence("species", true, (0.5, 0.15)),
-        Occurrence("species", false, (0.1, 0.1)),
-        Occurrence("species", true, (0.8, 0.25)),
-        Occurrence("species", true, (0.3, 0.05)),
+        Occurrence(; what="species", presence=true, where=(0.2, 0.05)),
+        Occurrence(; what="species", presence=true, where=(0.5, 0.15)),
+        Occurrence(; what="species", presence=false, where=(0.1, 0.1)),
+        Occurrence(; what="species", presence=true, where=(0.8, 0.25)),
+        Occurrence(; what="species", presence=true, where=(0.3, 0.05)),
     ])
 
     res_occ = boyce(pred, occs; w = 0.2, n = 20)

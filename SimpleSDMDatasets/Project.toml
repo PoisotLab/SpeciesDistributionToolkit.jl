@@ -11,7 +11,7 @@ TestItems = "1c621080-faea-4a02-84b6-bbd5e436b8fe"
 ZipArchives = "49080126-0e18-4c2a-b176-c102e4b3760c"
 
 [compat]
-Downloads = "1"
+Downloads = "<0.0.1, 1"
 TestItems = "1.0.0"
 ZipArchives = "2.4"
 julia = "1.8"

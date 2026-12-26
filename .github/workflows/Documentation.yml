@@ -1,12 +1,7 @@
 name: Documentation
 
 on:
-  push:
-    branches:
-      - main
-    tags: '*'
-  pull_request:
-  release:
+  workflow_dispatch:
 
 concurrency:
     group: doc-build-pipeline

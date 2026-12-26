@@ -127,7 +127,7 @@ jobs:
         run: ls -lah ./codecov
       - name: Concatenate
         run: cat ./codecov/*.info >> ./lcov.info
-      - uses: codecov/codecov-action@v2
+      - uses: codecov/codecov-action@v5
         with:
           file: ./lcov.info
           flags: unittests

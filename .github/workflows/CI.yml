@@ -26,6 +26,8 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix. julia-version }}
+      - name: Cache Julia install
+        uses: julia-actions/cache@v3
       - name: "Bootstrap the package"
         run: julia --project=./${{ matrix.component }} ${{ matrix.component }}/bootstrap.jl
       - uses: julia-actions/julia-buildpkg@latest
@@ -49,12 +51,14 @@ jobs:
     strategy:
         matrix:
             julia-version: ["1", "lts", "pre"]
-    continue-on-error: true
+    continue-on-error: false
     steps:
       - uses: actions/checkout@v3
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix. julia-version }}
+      - name: Cache Julia install
+        uses: julia-actions/cache@v3
       - name: "Bootstrap the package"
         run: julia --project=. bootstrap.jl
       - uses: julia-actions/julia-buildpkg@latest

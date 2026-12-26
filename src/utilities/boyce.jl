@@ -14,9 +14,12 @@ habitat suitability (more generally, the SDM score), and `P` is the predicted
 habitat suitability for _presence_ locations. The continuous Boyce index is
 conceptually similar to calibration, but uses onl ypresence data.
 
-The keywords regulate the behavior of the window. The number of bins is `n=100`, and the width of the window _relative to the range of the predicted scores_ is `w=0.1`.
+The keywords regulate the behavior of the window. The number of bins is `n=100`,
+and the width of the window _relative to the range of the predicted scores_ is `w=0.1`.
 
-This function returns a `NamedTuple` with the `cbi`, the center of the windows for evaluation (`suitability`, note that this is _not_ the average of the scores within the window), and the `ratio` of predicted to expected within each window.
+This function returns a `NamedTuple` with the `cbi`, the center of the windows for
+evaluation (`suitability`, note that this is _not_ the average of the scores within
+the window), and the `ratio` of predicted to expected within each window.
 """
 function _boyce_internal(E::AbstractVector{<:Real}, P::AbstractVector{<:Real}; w::Float64 = 0.1, n::Int = 100)
     isempty(P) && error("No valid presence values provided.")
@@ -87,7 +90,14 @@ end
     cbi(suitability::SDMLayer{R}, records::T; kwargs...) where {R <: Real, T <: AbstractOccurrenceCollection}
 
 Calculates the Continuous Boyce Index (CBI) using an `SDMLayer` of predicted
-suitability values, which must be a `Real`, and an `AbstractOccurrenceCollection`. The keyword arguments are passed to `_boyce_internal`.
+suitability values, which must be a `Real`, and an `AbstractOccurrenceCollection`.
+
+The keywords regulate the behavior of the window. The number of bins is `n=100`,
+and the width of the window _relative to the range of the predicted scores_ is `w=0.1`.
+
+This function returns a `NamedTuple` with the `cbi`, the center of the windows for
+evaluation (`suitability`, note that this is _not_ the average of the scores within
+the window), and the `ratio` of predicted to expected within each window.
 """
 function cbi(suitability::SDMLayer{R}, records::T; kwargs...) where {R <: Real, T <: AbstractOccurrenceCollection}
     E = values(suitability)
@@ -96,22 +106,24 @@ function cbi(suitability::SDMLayer{R}, records::T; kwargs...) where {R <: Real, 
 end
 
 """
-    boyce_index(
-        prediction::SDMLayer,
-        presences::SDMLayer{Bool};
-        window_width::Float64 = 0.1,
-        nbins::Int = 100
-    )
+    cbi(suitability::SDMLayer{<:Real}, records::SDMLayer{Bool}; kwargs...)
 
-Calculates the Continuous Boyce Index (CBI) using an `SDMLayer` of predicted
-suitability values and a boolean `SDMLayer{Bool}` where `true` indicates presence.
+Calculates the continuous Boyce index (CBI) using an `SDMLayer` of predicted
+suitability values and a layer of occurrences (`SDMLayer{Bool}`) where `true`
+indicates presence.
+
+The keywords regulate the behavior of the window. The number of bins is `n=100`,
+and the width of the window _relative to the range of the predicted scores_ is `w=0.1`.
+
+This function returns a `NamedTuple` with the `cbi`, the center of the windows for
+evaluation (`suitability`, note that this is _not_ the average of the scores within
+the window), and the `ratio` of predicted to expected within each window.
 """
 function cbi(suitability::SDMLayer{<:Real}, records::SDMLayer{Bool}; kwargs...)
     E = values(suitability)
     P = values(mask(suitability, nodata(records, false)))
     return SpeciesDistributionToolkit._boyce_internal(E, P; kwargs...)
 end
-
 
 @testitem "We can get the continuous Boyce index from a SDMLayer{Bool}" begin
     # Build a small 10x10 prediction layer with suitability increasing along rows
@@ -149,7 +161,7 @@ end
         Occurrence(; what="species", presence=true, where=(0.3, 0.05)),
     ])
 
-    res_occ = boyce(pred, occs; w = 0.2, n = 20)
+    res_occ = cbi(pred, occs; w = 0.2, n = 20)
 
     @test res_occ isa NamedTuple
     @test haskey(res_occ, :cbi)

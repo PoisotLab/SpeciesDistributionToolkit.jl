@@ -64,16 +64,12 @@ export assignfolds!, spatialfold
 include("tessellation/spatialfold.jl")
 
 # Extra functions
-include("utilities.jl")
-export gainloss, discretize
-
-# Variograms
-include("variogram.jl")
-export variogram
-
-# Reprojection
-include("reproject.jl")
-export reproject
+include(joinpath("utilities", "boyce.jl"))
+include(joinpath("utilities", "gainloss.jl"))
+include(joinpath("utilities", "discretize.jl"))
+include(joinpath("utilities", "reproject.jl"))
+include(joinpath("utilities", "variogram.jl"))
+export cbi, discretize, gainloss, reproject, variogram
 
 # Hatching
 include("crosshatch.jl")

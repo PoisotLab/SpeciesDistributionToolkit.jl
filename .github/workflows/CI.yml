@@ -64,11 +64,11 @@ jobs:
       - uses: julia-actions/julia-processcoverage@v1
         with:
           directories: src
-      - run: mv lcov.info SpeciesDistributionToolkit-lcov-${{ matrix.julia-version }}.info
+      - run: mv lcov.info SDT-lcov-${{ matrix.julia-version }}.info
       - uses: actions/upload-artifact@v4
         with:
           name: SDT-${{ matrix.julia-version }}-coverage
-          path: SpeciesDistributionToolkit-lcov-${{ matrix.julia-version }}.info
+          path: SDT-lcov-${{ matrix.julia-version }}.info
   Codecoverage:
     name: "Upload coverage"
     needs: [SpeciesDistributionToolkit, Components]
@@ -76,7 +76,7 @@ jobs:
     runs-on: "ubuntu-latest"
     strategy:
         matrix:
-            julia-version: ["1", "lts", "pre"]
+            julia-version: ["1"]
     steps:
       - uses: actions/checkout@v3
       - uses: actions/download-artifact@v4
@@ -114,6 +114,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: OccurrencesInterface-${{ matrix.julia-version }}-coverage
+          path: ./codecov
+      - uses: actions/download-artifact@v4
+        with:
+          name: SimpleSDMPolygons-${{ matrix.julia-version }}-coverage
           path: ./codecov
       - name: Check the coverage content
         run: ls -lah ./codecov

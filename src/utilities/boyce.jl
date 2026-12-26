@@ -92,7 +92,7 @@ suitability values, which must be a `Real`, and an `AbstractOccurrenceCollection
 function cbi(suitability::SDMLayer{R}, records::T; kwargs...) where {R <: Real, T <: AbstractOccurrenceCollection}
     E = values(suitability)
     P = suitability[presences(records)]
-    return cbi(E, P; kwargs...)
+    return SpeciesDistributionToolkit._boyce_internal(E, P; kwargs...)
 end
 
 """
@@ -109,7 +109,7 @@ suitability values and a boolean `SDMLayer{Bool}` where `true` indicates presenc
 function cbi(suitability::SDMLayer{<:Real}, records::SDMLayer{Bool}; kwargs...)
     E = values(suitability)
     P = values(mask(suitability, nodata(records, false)))
-    return cbi(E, P; kwargs...)
+    return SpeciesDistributionToolkit._boyce_internal(E, P; kwargs...)
 end
 
 

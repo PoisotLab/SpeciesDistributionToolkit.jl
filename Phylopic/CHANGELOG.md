@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.1.0` - 2026-12-27
 
-- **changed** the `HTTP` compat to `2` [#665]
+- **changed** the `HTTP` compat to `1, 2` [#665]
 - **changed** `julia` compat to `1.10` [#666]
 
 ## `v1.0.5`

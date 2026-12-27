@@ -24,18 +24,34 @@ mutable struct AdaBoost <: AbstractBoostedSDM
 end
 
 """
+    models(b::AdaBoost)
+
+Returns the learners from an `AdaBoost` object.
+"""
+models(b::AdaBoost) = b.learners
+
+"""
     isgeoreferenced(boosted::AdaBoost)
 
 Returns `true` if the model that is boosted is georeferenced. Note that the
 bagged models contain all the data, so they also contain all of the localisation
 information.
 """
-function isgeoreferenced(boosted::AdaBoost)
-    return isgeoreferenced(boosted.model)
-end
+isgeoreferenced(boosted::AdaBoost) = isgeoreferenced(boosted.model)
 
-istrained(boosted::AdaBoost) = all(istrained.(boosted.learners))
+"""
+    istrained(boosted::AdaBoost)
 
+Returns `true` if all the learners in the boosted model are trained.
+"""
+istrained(boosted::AdaBoost) = all(istrained.(models(boosted)))
+
+"""
+    AdaBoost(model::SDM; iterations = 50)
+
+Uses the `iterations` keyword to specify the number of learners in an `AdaBoost`
+model. Using `AdaBoost(model, n)` is a far more convenient alternative.
+"""
 function AdaBoost(model::SDM; iterations = 50)
     return AdaBoost(
         copy(model),
@@ -47,10 +63,13 @@ function AdaBoost(model::SDM; iterations = 50)
     )
 end
 
-AdaBoost(model::SDM, n::Integer) = AdaBoost(model; iterations = n)
+"""
+    AdaBoost(model::SDM, n::Integer)
 
-# Access to the top-level model in AdaBoost
-models(b::AdaBoost) = b.learners
+Creates a boosted model from a template model, and a number of learners to use
+during boosting as the second argument.
+"""
+AdaBoost(model::SDM, n::Integer) = AdaBoost(model; iterations = n)
 
 # These three will probably be abstracted at some point
 labels(b::AdaBoost) = labels(b.model)
@@ -59,7 +78,11 @@ features(b::AdaBoost, i...) = features(b.model, i...)
 variables(b::AdaBoost) = variables(b.model)
 threshold(b::AdaBoost) = 0.5
 
-# Hyper parameters
+"""
+    hyperparameters(::Type{AdaBoost})
+
+`AdaBoost` currently holds a single parameter, which is its learning rate.
+"""
 hyperparameters(::Type{AdaBoost}) = (:η, )
 
 @testitem "We can change the hyper-parameters of an AdaBoost classifier" begin
@@ -131,7 +154,7 @@ function train!(b::AdaBoost; kwargs...)
 
     # The threshold is handled a little differently for boosted models
     trainargs = filter(kw -> kw.first != :training, kwargs)
-    
+
     for iteration in Base.OneTo(b.iterations)
 
         # We have pre-allocated the models so we can just refer to it here
@@ -144,7 +167,7 @@ function train!(b::AdaBoost; kwargs...)
                 length(labels(learner));
                 replace = true,
             )
-        
+
         # We re-train the model for this iteration
         train!(learner; training = training_samples, trainargs...)
 

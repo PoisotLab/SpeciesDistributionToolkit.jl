@@ -63,7 +63,6 @@ export Logistic
 # Decision tree
 include("classifiers/decisiontree.jl")
 export DecisionTree
-export maxnodes!, maxdepth!
 
 # Maxent
 include("classifiers/maxent.jl")

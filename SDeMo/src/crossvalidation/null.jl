@@ -24,9 +24,9 @@ probability of one half.
 function coinflip(labels::Vector{Bool})
     p = mean(labels)
     tp = 1 / 2 * p
-    tn = 1 / 2 * p
+    tn = 1 / 2 * (1 - p)
     fp = 1 / 2 * (1 - p)
-    fn = 1 / 2 * (1 - p)
+    fn = 1 / 2 * p
     return ConfusionMatrix(tp, tn, fp, fn)
 end
 
@@ -48,7 +48,7 @@ end
 """
     constantnegative(labels::Vector{Bool})
 
-Returns the confusion matrix for the constant positive classifier given a vector
+Returns the confusion matrix for the constant negative classifier given a vector
 of labels. Predictions are assumed to always be negative.
 """
 function constantnegative(labels::Vector{Bool})
@@ -82,5 +82,9 @@ end
     X, y, C = SDeMo.__demodata()
     sdm = SDM(PCATransform, BIOCLIM, X, y)
     train!(sdm)
-    @test sum(Matrix(ConfusionMatrix(sdm))) == length(y)
+    for op in (noskill, coinflip, constantpositive, constantnegative)
+        cm = op(sdm)
+        @test cm isa ConfusionMatrix
+        @test sum(Matrix(cm)) ≈ 1.0
+    end
 end

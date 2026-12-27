@@ -4,9 +4,13 @@ using SpeciesDistributionToolkit
 using STAC
 import Downloads
 
-function SimpleSDMLayers.SDMLayer(asset::STAC.Asset; store::Bool=true, kwargs...)
-    # Step 1 - get the asset url
-    asset_url = asset.data.href
+"""
+    _stac_asset_download(asset::STAC.Asset, store::Bool=true)
+
+Returns the filepath for a downloaded STAC asset.
+"""
+function _stac_asset_download(asset::STAC.Asset, store::Bool=true)
+     asset_url = asset.data.href
     # Step 2 - download the file if required
     filepath = tempname()
     if store
@@ -22,16 +26,32 @@ function SimpleSDMLayers.SDMLayer(asset::STAC.Asset; store::Bool=true, kwargs...
     else
         Downloads.download(asset_url, filepath)
     end
-    # Step 3 - load the file
+    return filepath
+end
+
+"""
+    SimpleSDMLayers.SDMLayer(asset::STAC.Asset; store::Bool=true, kwargs...)
+
+Returns a full layer from a STAC asset, and optionally stores it. The `kwargs`
+are passed to `SDMLayer`.
+"""
+function SimpleSDMLayers.SDMLayer(asset::STAC.Asset; store::Bool=true, kwargs...)
+    filepath = _stac_asset_download(asset, store)
     L = SDMLayer(filepath; kwargs...)
-    # Return
     return L
 end
 
-# TODO layers method for a STACCatalog (or provides?)
+"""
+    SimpleSDMLayers.SDMLayer(asset::STAC.Asset, geom::G; store::Bool=true, kwargs...) where {G <: SimpleSDMPolygons.AbstractGeometry}
 
-# TODO layers method for a collection within a STAC
-
-# TODO overload some SimpleSDMDatasets methods for times?
+Returns a full layer from a STAC asset, and optionally stores it. The `kwargs`
+are passed to `SDMLayer`. The layer is only read within the boundingbox of the
+geometry, but it is _not_ masked.
+"""
+function SimpleSDMLayers.SDMLayer(asset::STAC.Asset, geom::G; store::Bool=true, kwargs...) where {G <: SimpleSDMPolygons.AbstractGeometry}
+    filepath = _stac_asset_download(asset, store)
+    L = SDMLayer(filepath; boundingbox(geom)..., kwargs...)
+    return L
+end
 
 end

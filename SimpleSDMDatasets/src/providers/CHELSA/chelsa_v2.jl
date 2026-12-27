@@ -71,7 +71,7 @@ _var_slug(::RasterData{CHELSA2, BioClim}) = "bio"
 function source(data::RasterData{CHELSA2, BioClim}; layer = "BIO1")
     var_code = (layer isa Integer) ? layer : findfirst(isequal(layer), layers(data))
     var_code = lpad(var_code, 2, '0')
-    root = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio$(var_code)/1981-2010/"
+    root = "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/bioclim/bio$(var_code)/1981-2010/"
     stem = "CHELSA_bio$(var_code)_1981-2010_V.2.1.tif"
     return (
         url = root * stem,
@@ -83,7 +83,7 @@ end
 function source(data::RasterData{CHELSA2, T}; month = Month(1)) where {T <: CHELSA2Dataset}
     var_code = _var_slug(data)
     month_code = lpad(string(month.value), 2, '0')
-    root = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/$(var_code)/"
+    root = "https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/$(var_code)/1981-2010/"
     stem = "CHELSA_$(var_code)_$(month_code)_1981-2010_V.2.1.tif"
     return (
         url = root * stem,

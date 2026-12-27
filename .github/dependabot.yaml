@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: "julia"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/Fauxcurrences"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/GBIF"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/OccurrencesInterface"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/Phylopic"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/PseudoAbsences"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/SDeMo"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/SimpleSDMDatasets"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/SimpleSDMLayers"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "julia"
+    directory: "/SimpleSDMPolygons"
+    schedule:
+      interval: "weekly"

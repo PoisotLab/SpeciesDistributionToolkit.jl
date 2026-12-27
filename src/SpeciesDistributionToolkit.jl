@@ -23,10 +23,8 @@ const _distance_function = Fauxcurrences._distancefunction
 
 import GeoJSON
 import PolygonOps
-import ZipArchives
 import Downloads
 import Statistics
-import HTTP
 
 # Functions to get latitudes/longitudes
 include("latlon.jl")
@@ -52,9 +50,8 @@ include("integrations/occurrence_interface.jl")
 include("polygons/polygons.jl")
 include("polygons/zonal.jl")
 include("polygons/mosaic.jl")
-include("polygons/simplify.jl")
 export trim
-export zone, byzone
+export byzone, zone
 
 # Tessellation
 include("tessellation/squares.jl")
@@ -67,16 +64,12 @@ export assignfolds!, spatialfold
 include("tessellation/spatialfold.jl")
 
 # Extra functions
-include("utilities.jl")
-export gainloss, discretize
-
-# Variograms
-include("variogram.jl")
-export variogram
-
-# Reprojection
-include("reproject.jl")
-export reproject
+include(joinpath("utilities", "boyce.jl"))
+include(joinpath("utilities", "gainloss.jl"))
+include(joinpath("utilities", "discretize.jl"))
+include(joinpath("utilities", "reproject.jl"))
+include(joinpath("utilities", "variogram.jl"))
+export cbi, discretize, gainloss, reproject, variogram
 
 # Hatching
 include("crosshatch.jl")
@@ -92,7 +85,7 @@ function graticulegrid! end
 function graticulebox end
 function graticulebox! end
 function enlargelimits! end
-export graticulebox, graticulebox!, graticulegrid, graticulegrid!, enlargelimits!
+export enlargelimits!, graticulebox, graticulebox!, graticulegrid, graticulegrid!
 
 # Bivariate extension
 function bivariate end
@@ -104,7 +97,8 @@ StevensBluePurple(::Number) = nothing
 StevensBlueGreen(::Number) = nothing
 StevensYellowPurple(::Number) = nothing
 ArcMapOrangeBlue(::Number) = nothing
-export StevensBlueGreen, StevensBluePurple, StevensRedBlue, StevensYellowPurple, ArcMapOrangeBlue
+export ArcMapOrangeBlue, StevensBlueGreen, StevensBluePurple, StevensRedBlue,
+    StevensYellowPurple
 export bivariate, bivariate!, bivariatelegend, bivariatelegend!
 
 # VSUP extension

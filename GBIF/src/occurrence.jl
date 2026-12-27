@@ -54,6 +54,11 @@ function occurrence(key::String)::GBIFRecord
     end
 end
 
+"""
+    occurrence(key::Integer)
+
+Returns an occurrence identified by its key as an integer.
+"""
 function occurrence(key::Integer)::GBIFRecord
     return occurrence(string(key))
 end
@@ -84,7 +89,7 @@ The arguments accepted as queries are documented on the
 
 **Note that** this function will return even observations where the "occurrenceStatus"
 is "ABSENT"; therefore, for the majority of uses, your query will *at least* contain
-`"occurrenceStatus" => "PRESENT"`.
+`"occurrenceStatus" => "PRESENT"` (or `"DETECTED"`).
 """
 function occurrences(query::Pair...)
     retrieved, _, of_max = _internal_occurrences_getter(query...)

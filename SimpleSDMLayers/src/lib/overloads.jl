@@ -84,6 +84,41 @@ function Base.show(io::IO, layer::SDMLayer)
     )
 end
 
+function Base.show(io::IO, ::MIME"text/plain", layers::Vector{T}) where {T <: SDMLayer}
+    _types = unique(eltype.(layers))
+    _cells = unique(count.(layers))
+    
+    types_str = ""
+    cells_str = ""
+
+    if length(_types) == 1
+        types_str *= "\n\tall containing $(only(_types)) cells"
+    else
+        types_str *= "\n\twith types $(join(string.(_types), ", "))"
+    end
+
+    if length(_cells) == 1
+        cells_str *= "\n\tall with $(only(_cells)) cells"
+    else
+        cells_str *= "\n\tand with $(join(string.(extrema(_cells)), "-")) cells"
+    end
+    
+    try
+        SimpleSDMLayers._layers_are_compatible(layers)
+    catch
+        print(
+            io,
+            "🗺️  A stack of $(length(layers)) incompatible layers" * types_str * cells_str
+        )
+    else
+        print(
+            io,
+            "🗺️  A stack of $(length(layers)) compatible layers" * types_str * cells_str
+        )
+    end
+    return nothing
+end
+
 function Base.copy(layer::SDMLayer)
     n = copy(layer.grid)
     i = copy(layer.indices)
@@ -283,4 +318,66 @@ end
     @test size(M, 2) == length(L)
     @test size(M, 1) == 4
     @test allequal(M[:, 1])
+end
+
+
+"""
+    Base.:∩(x::SDMLayer, y::SDMLayer)
+
+Returns a boolean layer where the cells that are both in `x` and `y` are set to
+`true`, and all other cells are inactivated.
+"""
+function Base.:∩(X::SDMLayer, Y::SDMLayer)
+    SimpleSDMLayers._layers_are_compatible(X, Y)
+    Z = ones(X, Bool)
+    Z.indices = X.indices .& Y.indices
+    nodata!(Z, false)
+    return Z
+end
+
+"""
+    Base.:∪(x::SDMLayer, y::SDMLayer)
+
+Returns a boolean layer where the cells that are in `x` or `y` are set to
+`true`, and all other cells are inactivated.
+"""
+function Base.:∪(X::SDMLayer, Y::SDMLayer)
+    SimpleSDMLayers._layers_are_compatible(X, Y)
+    Z = ones(X, Bool)
+    Z.indices = X.indices .| Y.indices
+    nodata!(Z, false)
+    return Z
+end
+
+"""
+    Base.setdiff(x::SDMLayer, y::SDMLayer)
+
+Returns a boolean layer where the cells that are in `x` but not in `y` are set
+to `true`, and all other cells are inactivated.
+"""
+function Base.setdiff(X::SDMLayer, Y::SDMLayer)
+    SimpleSDMLayers._layers_are_compatible(X, Y)
+    Z = ones(X, Bool)
+    Z.indices = X.indices .& (.! Y.indices)
+    nodata!(Z, false)
+    return Z
+end
+
+@testitem "We can perform set operations on layers" begin
+    m = [
+        1 1 1 2 2 2;
+        2 2 3 3 3 2;
+        2 3 3 3 4 4;
+        4 4 4 2 2 1
+    ]
+    
+    # Intersect is 3, setdiff are 2 and 4, and union are all except 1
+    X = nodata!(SDMLayer(m), x -> x in [1, 2]) # Only has values 3 and 4
+    Y = nodata!(SDMLayer(m), x -> x in [1, 4]) # Only has values 2 and 3
+    
+    # Now we test
+    @test (m.==3) == (X ∩ Y).indices
+    @test (m.==4) == setdiff(X, Y).indices
+    @test (m.==2) == setdiff(Y, X).indices
+    @test (m.!=1) == (X ∪ Y).indices
 end

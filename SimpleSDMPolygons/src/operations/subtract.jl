@@ -7,13 +7,13 @@ function subtract(fc1::FeatureCollection, f1::Feature)
     feats = [Feature(subtract(f, f1), f.properties) for f in fc1]
     filter!(x->!AG.isempty(x.geometry.geometry), feats)
     return FeatureCollection(feats)
-end 
+end
 
 function subtract(fc1::FeatureCollection, p1::POLY_AND_MP)
     feats = [Feature(subtract(f, p1), f.properties) for f in fc1]
     filter!(x->!AG.isempty(x.geometry.geometry), feats)
     return FeatureCollection(feats)
-end 
+end
 
 subtract(f1::Feature, fc::FeatureCollection) = subtract(f1.geometry, add(fc))
 subtract(f1::Feature, p1::POLY_AND_MP) = subtract(f1.geometry, p1)
@@ -25,4 +25,4 @@ subtract(p1::POLY_AND_MP, f1::Feature) = subtract(p1, f1.geometry)
 function subtract(p1::POLY_AND_MP, p2::POLY_AND_MP)
     p = AG.difference(p1.geometry, p2.geometry)
     return p isa AG.IGeometry{AG.wkbPolygon} ? Polygon(p) : MultiPolygon(p)
-end 
+end

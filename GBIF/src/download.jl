@@ -137,7 +137,7 @@ function _materialize(::Type{OccurrencesInterface.Occurrence}, row::_CSVRowMater
     end
     whatis = if !ismissing(row.scientificName)
         row.scientificName
-    elseif !ismissing(row.verbatimScienceName)
+    elseif !ismissing(row.verbatimScientificName)
         row.verbatimScientificName
     else
         "Unknown taxon"

@@ -115,3 +115,86 @@ end
     folds = first.(bootstrap(model))
     C = [calibrate(PlattCalibration, model; samples=s) for s in folds]
 end
+
+@testitem "We can do Platt calibration with samples matching direct subset calibration" begin
+    X, y, _ = SDeMo.__demodata()
+    model = SDM(PCATransform, NaiveBayes, X, y)
+    train!(model)
+    @assert PlattCalibration <: AbstractCalibration
+
+    scores = predict(model; threshold=false)
+    truth = labels(model)
+
+    C_all = calibrate(PlattCalibration, model)
+    C_colon = calibrate(PlattCalibration, model; samples=:)
+    @test typeof(C_all) <: PlattCalibration
+    @test typeof(C_colon) <: PlattCalibration
+    @test correct(C_all).(scores) ≈ correct(C_colon).(scores)
+
+    s = first(bootstrap(model))[1]
+    C_sub = calibrate(PlattCalibration, model; samples=s)
+    C_direct = calibrate(PlattCalibration, scores[s], truth[s])
+    @test typeof(C_sub) <: PlattCalibration
+    @test correct(C_sub).(scores) ≈ correct(C_direct).(scores)
+
+    mask = falses(length(truth))
+    mask[s] .= true
+    C_mask = calibrate(PlattCalibration, model; samples=mask)
+    @test correct(C_mask).(scores) ≈ correct(C_sub).(scores)
+end
+
+@testitem "We can do Isotonic calibration with samples and keywords" begin
+    X, y, _ = SDeMo.__demodata()
+    model = SDM(PCATransform, NaiveBayes, X, y)
+    train!(model)
+    @assert IsotonicCalibration <: AbstractCalibration
+
+    scores = predict(model; threshold=false)
+    truth = labels(model)
+    s = first(bootstrap(model))[1]
+
+    C_sub = calibrate(IsotonicCalibration, model; bins=15, samples=s)
+    C_direct = calibrate(IsotonicCalibration, scores[s], truth[s]; bins=15)
+    @test typeof(C_sub) <: IsotonicCalibration
+    @test correct(C_sub).(scores) ≈ correct(C_direct).(scores)
+end
+
+@testitem "We can do Platt calibration across cross-validation folds" begin
+    using Statistics
+
+    X, y, _ = SDeMo.__demodata()
+    model = SDM(PCATransform, NaiveBayes, X, y)
+    train!(model)
+    @assert PlattCalibration <: AbstractCalibration
+
+    scores = predict(model; threshold=false)
+    folds = first.(bootstrap(model))
+    C = [calibrate(PlattCalibration, model; samples=s) for s in folds]
+
+    @test C isa Vector{<:PlattCalibration}
+    @test length(C) == length(folds)
+
+    avg_fn = correct(C)
+    expected = [mean([correct(c, x) for c in C]) for x in scores]
+    @test avg_fn.(scores) ≈ expected
+end
+
+@testitem "We can do Isotonic calibration across cross-validation folds with keywords" begin
+    using Statistics
+
+    X, y, _ = SDeMo.__demodata()
+    model = SDM(PCATransform, NaiveBayes, X, y)
+    train!(model)
+    @assert IsotonicCalibration <: AbstractCalibration
+
+    scores = predict(model; threshold=false)
+    folds = first.(bootstrap(model))
+    C = [calibrate(IsotonicCalibration, model; samples=s, bins=35) for s in folds]
+
+    @test C isa Vector{<:IsotonicCalibration}
+    @test length(C) == length(folds)
+
+    avg_fn = correct(C)
+    expected = [mean([correct(c, x) for c in C]) for x in scores]
+    @test avg_fn.(scores) ≈ expected
+end

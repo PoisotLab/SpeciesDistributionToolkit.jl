@@ -1,14 +1,17 @@
 """
     AbstractOccurrence
 
-Other types describing a single observation should be sub-types of this. Occurrences are always defined as a single observation of a single species.
+Other types describing a single observation should be sub-types of this.
+Occurrences are always defined as a single observation of a single species.
 """
 abstract type AbstractOccurrence end
 
 """
     AbstractOccurrenceCollection
 
-Other types describing multiple observations can be sub-types of this. Occurrences collections are a way to collect multiple observations of arbitrarily many species.
+Other types describing multiple observations can be sub-types of this.
+Occurrences collections are a way to collect multiple observations of
+arbitrarily many species.
 """
 abstract type AbstractOccurrenceCollection end
 
@@ -22,7 +25,10 @@ This is a sub-type of `AbstractOccurrence`, with the following types:
 - `where` - a tuple giving the location as longitude,latitude in WGS84, or `missing`, defaults to `missing`
 - `when` - a `DateTime` giving the date of observation, or `missing`, defaults to `missing`
 
-When the interface is properly implemented for any type that is a sub-type of `AbstractOccurrence`, there is an `Occurrence` object can be created directly with *e.g.* `Occurrence(observation)`. There is, similarly, an automatically implemented `convert` method.
+When the interface is properly implemented for any type that is a sub-type of
+`AbstractOccurrence`, there is an `Occurrence` object can be created directly
+with *e.g.* `Occurrence(observation)`. There is, similarly, an automatically
+implemented `convert` method.
 """
 Base.@kwdef mutable struct Occurrence <: AbstractOccurrence
     what::String = ""
@@ -57,7 +63,9 @@ end
 """
     Occurrence(t::T) where {T<:AbstractOccurrence}
 
-Given a type that is a subtype of `AbstractOccurrence`, constructs an `Occurrence` object *using the methods in the interface*. This should not be overloaded in other packages.
+Given a type that is a subtype of `AbstractOccurrence`, constructs an
+`Occurrence` object *using the methods in the interface*. This should not be
+overloaded in other packages.
 """
 function Occurrence(t::T) where {T<:AbstractOccurrence}
     return Occurrence(

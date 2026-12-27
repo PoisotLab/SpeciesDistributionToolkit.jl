@@ -25,14 +25,14 @@ function source(
   @assert type in [nothing, "country", "state", "city", "settlement"]
   # Generate the filename
   stem = place
-  query = "q=$(HTTP.URIs.escapeuri(place))"
+  query = "q=$(URIs.escapeuri(place))"
   if !isnothing(layer)
     stem *= "_$(layer)"
-    query *= "&layer=$(HTTP.URIs.escapeuri(layer))"
+    query *= "&layer=$(URIs.escapeuri(layer))"
   end
   if !isnothing(type)
     stem *= "_$(type)"
-    query *= "&type=$(HTTP.URIs.escapeuri(type))"
+    query *= "&type=$(URIs.escapeuri(type))"
   end
   stem *= ".geojson"
 

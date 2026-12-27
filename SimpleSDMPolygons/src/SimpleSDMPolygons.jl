@@ -12,7 +12,7 @@ using Downloads
 using ZipArchives
 using Proj
 using GeoJSON
-using HTTP
+import URIs
 using CSV, DataFrames
 import JSON
 

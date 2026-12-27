@@ -69,6 +69,11 @@ export maxnodes!, maxdepth!
 include("classifiers/maxent.jl")
 export Maxent
 
+# Neural network
+include("classifiers/neuralnetwork.jl")
+export NeuralNetwork
+
+
 # Bagging and ensembles
 include("ensembles/bagging.jl")
 export Bagging, outofbag, bootstrap, bagfeatures!
@@ -120,6 +125,7 @@ export trueskill, markedness, dor, κ, mcc
 export gmean
 export crossentropyloss
 export ci
+export brier
 
 # Variable selection
 include("variables/selection.jl")

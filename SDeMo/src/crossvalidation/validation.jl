@@ -212,6 +212,14 @@ crossentropyloss(y::Vector{Bool}, p::Vector{<:Real}) = mean(.-(y .* log.(p) .+ (
 crossentropyloss(p::Vector{<:Real}, y::Vector{Bool}) = crossentropyloss(y, p)
 
 """
+    brier(f::Vector{<:Real}, o::Vector{<:Real})
+
+Returns the Brier score (mean of the squared differences) between a forecasted
+probability `f` and an observed probability `o`.
+"""
+brier(f::Vector{<:Real}, o::Vector{<:Real}) = sum((f .- o) .^ 2.0)/length(f)
+
+"""
     sensitivity(M::ConfusionMatrix)
 
 Alias for `tpr`, the true positive rate

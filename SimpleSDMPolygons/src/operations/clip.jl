@@ -20,10 +20,15 @@ function _get_polygon_from_bbox(bbox::NamedTuple)
     side4 = [(i,B) for i in LinRange(R, L, 50)]
 
     cycle = vcat(side1, side2, side3, side4)
-    
+
     return Polygon(cycle...)
 end
 
+"""
+    clip(feat::Feature, bbox::NamedTuple)
+
+Clips a feature by a boundingbox, which is a named tuple with keys `left`, `right`, `bottom`, and `top`, all given as WGS84 coordinates.
+"""
 function clip(
     feat::Feature,
     bbox::NamedTuple,
@@ -32,6 +37,11 @@ function clip(
     return Feature(intersect(feat, bbox_poly), feat.properties)
 end
 
+"""
+    clip(fc::FeatureCollection, bbox::NamedTuple)
+
+Clips a feature collection by a boundingbox, which is a named tuple with keys `left`, `right`, `bottom`, and `top`, all given as WGS84 coordinates.
+"""
 function clip(
     fc::FeatureCollection,
     bbox::NamedTuple,
@@ -40,6 +50,11 @@ function clip(
     return intersect(fc, bbox_poly)
 end
 
+"""
+    clip(poly::Union{Polygon, MultiPolygon}, bbox::NamedTuple)
+
+Clips a polygon or a multipolygon by a boundingbox, which is a named tuple with keys `left`, `right`, `bottom`, and `top`, all given as WGS84 coordinates.
+"""
 function clip(
     poly::Union{Polygon, MultiPolygon},
     bbox::NamedTuple,

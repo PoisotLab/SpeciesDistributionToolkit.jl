@@ -30,6 +30,17 @@ end
     @test K isa ClusteringResult
 end
 
+@testitem "We can cluster a series of layers with DBSCAN" begin
+    using Clustering
+    using NeutralLandscapes
+    L = [SDMLayer(DiamondSquare(), (30, 50)) for _ in 1:8]
+    K = dbscan(L, 3)
+    C = SDMLayer(K, L)
+    @test typeof(C) <: SDMLayer
+    @test K isa ClusteringResult
+end
+
+
 @testitem "We can fit a PCA on a vector of layers" begin
     using MultivariateStats
     using NeutralLandscapes

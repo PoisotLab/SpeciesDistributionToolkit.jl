@@ -96,7 +96,7 @@ end
 
 """
     _materialize(::Type{CSV.File}, records::CSV.File)
-    
+
 This is used internally to turn a series of records into something that can be
 represented as a CSV.
 """
@@ -104,7 +104,7 @@ _materialize(::Type{CSV.File}, records::CSV.File) = records
 
 """
     _materialize(::Type{OccurrencesInterface.Occurrences}, records::CSV.File)
-    
+
 This is used internally to turn a series of records into something that can be
 represented as a collection of occurrences.
 """
@@ -114,12 +114,14 @@ function _materialize(::Type{OccurrencesInterface.Occurrences}, records::CSV.Fil
     )
 end
 
+const _CSVRowMaterializer = isdefined(CSV, :FileRow) ? CSV.FileRow : CSV.Row
+
 """
     _materialize(::Type{OccurrencesInterface.Occurrence}, row::CSV.Row)
 
 This is used internally to turn ROWS of a csv files into occurrences.
 """
-function _materialize(::Type{OccurrencesInterface.Occurrence}, row::CSV.Row)
+function _materialize(::Type{OccurrencesInterface.Occurrence}, row::_CSVRowMaterializer)
     date = missing
     if !ismissing(row.eventDate)
         try
@@ -128,20 +130,20 @@ function _materialize(::Type{OccurrencesInterface.Occurrence}, row::CSV.Row)
             nothing
         end
     end
-    place = if ismissing(row.decimalLatitude) | ismissing(row.decimalLongitude)
+    place = if ismissing(row.decimalLatitude) || ismissing(row.decimalLongitude)
         missing
     else
         (row.decimalLongitude, row.decimalLatitude)
     end
     whatis = if !ismissing(row.scientificName)
         row.scientificName
-    elseif !ismissing(row.verbatimScienceName)
+    elseif !ismissing(row.verbatimScientificName)
         row.verbatimScientificName
     else
         "Unknown taxon"
     end
     return OccurrencesInterface.Occurrence(;
-        presence=row.occurrenceStatus in ["PRESENT", "DETECTED"],
+        presence=row.occurrenceStatus in ("PRESENT", "DETECTED"),
         what=whatis,
         when=date,
         where=place,

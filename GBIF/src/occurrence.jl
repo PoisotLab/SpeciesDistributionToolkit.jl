@@ -44,13 +44,7 @@ function occurrence(key::String)::GBIFRecord
         result = JSON.parse(String(occ_key_req.body))
         return GBIFRecord(result)
     catch err
-        if err isa HTTP.Exceptions.StatusError
-            throw(
-                "Occurrence $(key) (at $(occ_url)) cannot be accessed - error code: $(err.status)",
-            )
-        else
-            throw("Occurrence $(key) cannot be accessed")
-        end
+        throw("Occurrence $(key) cannot be accessed - $(err)")
     end
 end
 

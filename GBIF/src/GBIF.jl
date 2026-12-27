@@ -15,7 +15,7 @@ function safeget(endpoint)
         while !eof(http)
             append!(body, readavailable(http))
         end
-        return close(HTTP.Connections.getrawstream(http))
+        return close(http)
     end
     return rsp.status, String(body)
 end

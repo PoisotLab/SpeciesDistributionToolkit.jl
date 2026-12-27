@@ -5,8 +5,23 @@ features(model::Ensemble, n) = features(first(model.models), n)
 variables(model::Bagging) = variables(model.model)
 labels(model::Bagging) = labels(model.model)
 labels(model::Ensemble) = labels(first(model.models))
+
+"""
+    models(ensemble::Bagging)
+
+Returns the models in a bagged ensemble. This is _not_ a copy of the models, but
+the models themselves.
+"""
 models(ensemble::Bagging) = ensemble.models
+
+"""
+    models(ensemble::Ensemble)
+
+Returns the models in an heterogeneous ensemble model. This is _not_ a copy of
+the models, but the models themselves.
+"""
 models(ensemble::Ensemble) = ensemble.models
+
 threshold(model::Bagging) = 0.5
 threshold(model::Ensemble) = 0.5
 instance(model::Bagging, args...; kwargs...) = instance(model.model, args...; kwargs...)

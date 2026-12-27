@@ -20,10 +20,12 @@ function bootstrap(y, X; n = 50)
 end
 
 """
-    bootstrap(sdm::SDM; kwargs...)
+    bootstrap(model::SDM; kwargs...)
+
+Generate a series of boostrapped samples based on a model.
 """
-function bootstrap(sdm::SDM; kwargs...)
-    return bootstrap(labels(sdm), features(sdm); kwargs...)
+function bootstrap(model::SDM; kwargs...)
+    return bootstrap(labels(model), features(model); kwargs...)
 end
 
 """
@@ -169,6 +171,11 @@ end
     end
 end
 
+"""
+    majority(pred::Vector{Bool})
+
+Returns the most common class in a list of binary predictions.
+"""
 majority(pred::Vector{Bool}) = sum(pred) > length(pred) // 2
 majority(pred::BitVector) = sum(pred) > length(pred) // 2
 export majority

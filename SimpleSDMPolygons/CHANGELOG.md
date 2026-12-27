@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.5.1` - 2026-12-27
 
-- **removed** `HTTP` as a dependency
+- **removed** `HTTP` as a dependency [#673]
 - **added** `URIs` as a dependency
-- **increased** the compat entry for `CSV` to include `1`
+- **increased** the compat entry for `CSV` to include `1` [#674]
 
 ## `v1.5.0` - 2026-12-24
 

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## `v1.3.0` - 2026-12-27
 
 - **changed** the compatibility of `julia` to `1.10`
+- **added** `OccurrenceCollection` as a more generic type to handle vector of occurrences [#675]
 
 ## `v1.2.2`
 

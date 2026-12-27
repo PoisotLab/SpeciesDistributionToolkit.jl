@@ -130,7 +130,7 @@ function _materialize(::Type{OccurrencesInterface.Occurrence}, row::_CSVRowMater
             nothing
         end
     end
-    place = if ismissing(row.decimalLatitude) | ismissing(row.decimalLongitude)
+    place = if ismissing(row.decimalLatitude) || ismissing(row.decimalLongitude)
         missing
     else
         (row.decimalLongitude, row.decimalLatitude)
@@ -143,7 +143,7 @@ function _materialize(::Type{OccurrencesInterface.Occurrence}, row::_CSVRowMater
         "Unknown taxon"
     end
     return OccurrencesInterface.Occurrence(;
-        presence=row.occurrenceStatus in ["PRESENT", "DETECTED"],
+        presence=row.occurrenceStatus in ("PRESENT", "DETECTED"),
         what=whatis,
         when=date,
         where=place,

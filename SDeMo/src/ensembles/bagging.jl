@@ -54,6 +54,11 @@ information.
 """
 isgeoreferenced(bagged::Bagging) = isgeoreferenced(bagged.model)
 
+"""
+    istrained(bagged::Bagging)
+
+Returns `true` if all the models in a bagged ensemble are trained.
+"""
 istrained(bagged::Bagging) = all(istrained.(bagged.models))
 
 
@@ -133,9 +138,23 @@ function outofbag(ensemble::Bagging; kwargs...)
     return ConfusionMatrix(outcomes, ensemble.model.y[done_instances])
 end
 
+"""
+    bagfeatures!(ensemble::Bagging)
+
+Bag the features of a bagged ensemble model, where each component model will by
+default receive the ceiled square root of the total number of variables
+accessible to the model.
+"""
 bagfeatures!(ensemble::Bagging) =
     bagfeatures!(ensemble, ceil(Int64, sqrt(length(variables(ensemble)))))
 
+"""
+    bagfeatures!(ensemble::Bagging, n::Integer)
+
+Bag the features of a bagged ensemble model by ensuring that each model recives
+exactly `n` features, drawn without replacement from the set of available
+features.
+"""
 function bagfeatures!(ensemble::Bagging, n::Integer)
     for model in ensemble.models
         sampled_variables = StatsBase.sample(variables(model), n; replace = false)

@@ -1,4 +1,4 @@
-Base.length(o::Occurrences) = length(elements(o))
+Base.length(o::T) where {T <: AbstractOccurrenceCollection} = length(elements(o))
 
 @testitem "We can get the length of Occurrences" begin
     o = OccurrencesInterface.__demodata()

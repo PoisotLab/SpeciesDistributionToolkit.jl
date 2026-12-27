@@ -1,5 +1,5 @@
 """
-    elements(::T) where {T<:AbstractOccurrenceCollection} 
+    elements(::T) where {T<:AbstractOccurrenceCollection}
 
 Returns the elements contained in an abstract collection of occurrences -- this
 must be something that can be iterated. The default value, when unimplemented,
@@ -7,8 +7,8 @@ is `nothing`. Note that when overloaded as part of your own implementation of
 the interface, this must return a `Vector`.
 """
 elements(::T) where {T<:AbstractOccurrenceCollection} = nothing
+elements(c::Vector{<:AbstractOccurrence}) = c
 elements(c::Occurrences) = c.records
-elements(c::Vector{T}) where {T <: AbstractOccurrence} = c
 
 """
     entity(o::Occurrence)
@@ -80,15 +80,17 @@ for op in [:entity, :place, :date, :presence]
 end
 
 """
-    presences(c::T) where {T<:AbstractOccurrenceCollection}
+    presences(c::OccurrenceCollection)
 
-Returns an `Occurrences` where only the occurrences in the initial collection for which `presence` evaluates to `true` are kept.
+Returns an `Occurrences` where only the occurrences in the initial collection
+for which `presence` evaluates to `true` are kept.
 """
-presences(c::T) where {T<:AbstractOccurrenceCollection} = Occurrences([e for e in c if presence(e)])
+presences(c::OccurrenceCollection) = Occurrences([e for e in c if presence(e)])
 
 """
-    absences(c::T) where {T<:AbstractOccurrenceCollection}
+    presences(c::OccurrenceCollection)
 
-Returns an `Occurrences` where only the occurrences in the initial collection for which `presence` evaluates to `false` are kept.
+Returns an `Occurrences` where only the occurrences in the initial collection
+for which `presence` evaluates to `false` are kept.
 """
-absences(c::T) where {T<:AbstractOccurrenceCollection} = Occurrences([e for e in c if !presence(e)])
+absences(c::OccurrenceCollection) = Occurrences([e for e in c if !presence(e)])

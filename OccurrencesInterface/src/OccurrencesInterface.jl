@@ -7,6 +7,7 @@ import JSON
 
 include("types.jl")
 export AbstractOccurrence, AbstractOccurrenceCollection
+export OccurrenceCollection
 export Occurrence, Occurrences
 
 include("interface.jl")

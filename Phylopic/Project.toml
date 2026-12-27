@@ -21,7 +21,7 @@ MakieExtension = "Makie"
 [compat]
 Downloads = "1"
 FileIO = "1.17"
-HTTP = "2"
+HTTP = "1,2"
 JSON = "1"
 Makie = "0.24"
 TestItems = "1"

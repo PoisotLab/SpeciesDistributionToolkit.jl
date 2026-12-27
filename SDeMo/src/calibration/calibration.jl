@@ -1,7 +1,20 @@
 abstract type AbstractCalibration end
 
+"""
+    _keywordsfor(::Type{<:AbstractCalibration})
+
+The calibration techniques may use different keywords. This function is used as
+part of `_kwsplitter` to split the keywords for the model and the keywords for
+the calibration itself.
+"""
 _keywordsfor(::Type{<:AbstractCalibration}) = Symbol[]
 
+"""
+    _kwsplitter(C::Type{<:AbstractCalibration}, args::Base.Pairs)
+
+Returns `cal, mod`, the keywords for the calibration technique and the keywords
+for the model.
+"""
 function _kwsplitter(C::Type{<:AbstractCalibration}, args::Base.Pairs)
     cal_kw = []
     mod_kw = []
@@ -15,16 +28,32 @@ function _kwsplitter(C::Type{<:AbstractCalibration}, args::Base.Pairs)
     return cal_kw, mod_kw
 end
 
+"""
+    calibrate(sdm::T; kwargs...) where {T <: AbstractSDM}
+
+Identifies a calibration for a given model, using `PlattCalibration` as a default.
+"""
 function calibrate(sdm::T; kwargs...) where {T <: AbstractSDM}
     return calibrate(PlattCalibration, sdm; kwargs...)
 end
 
+"""
+    calibrate(cal::Type{C}, sdm::T; kwargs...) where {C <: AbstractCalibration, T <: AbstractSDM}
+
+Generic method to perform a calibration for any type of model and any type of calibration strategy.
+"""
 function calibrate(cal::Type{C}, sdm::T; kwargs...) where {C <: AbstractCalibration, T <: AbstractSDM}
     calibrator_kw, model_kw = _kwsplitter(cal, kwargs)
     x, y = _calibrationdata(sdm; model_kw...)
     return calibrate(cal, x, y; calibrator_kw...)
 end
 
+"""
+    _calibrationdata(sdm::T; samples=:, kwargs...) where {T <: AbstractSDM}
+
+Generates the calibration data, by optionally specifying some `samples` used for
+ground truthing.
+"""
 function _calibrationdata(sdm::T; samples=:, kwargs...) where {T <: AbstractSDM}
     scores = predict(sdm; threshold=false, kwargs...)[samples]
     truth = labels(sdm)[samples]

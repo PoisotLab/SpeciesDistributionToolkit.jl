@@ -108,6 +108,12 @@ end
     @test eltype(predict(model)) <: Bool
 end
 
+"""
+    variables!(b::AdaBoost, v::Vector{Int})
+
+Updates the variables in a boosted model. This changes the variables of the
+top-level model, then iteratively updates every learner.
+"""
 function variables!(b::AdaBoost, v::Vector{Int})
     variables!(b.model, v)
     for learner in models(b)
@@ -204,7 +210,7 @@ end
 """
     predict(::AdaBoost, ::Matrix{T}; kwargs...)
 
-Predicts with a trained AdaBoost model.
+Predicts with a trained `AdaBoost` model.
 """
 function StatsAPI.predict(
     b::AdaBoost,
@@ -247,7 +253,10 @@ function StatsAPI.predict(
 end
 
 """
-    TODO
+    StatsAPI.predict(b::AdaBoost; kwargs...)
+
+Predicts with a trained `AdaBoost` model on all of the instances available at
+training time.
 """
 function StatsAPI.predict(b::AdaBoost; kwargs...)
     return StatsAPI.predict(b, features(b); kwargs...)

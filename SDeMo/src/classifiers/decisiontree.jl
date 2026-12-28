@@ -118,9 +118,14 @@ Base.@kwdef mutable struct DecisionTree <: Classifier
     maxdepth::Int = 7
 end
 
+"""
+    hyperparameters(::Type{DecisionTree})
+
+Return the tuple of tunable hyperparameter names for `DecisionTree`.
+"""
 hyperparameters(::Type{DecisionTree}) = (:maxnodes, :maxdepth)
 
-@testitem "A DecisionTree has hyper-parameters" begin
+@testitem "We have hyper-parameters on a DecisionTree" begin
     @test :maxnodes in hyperparameters(DecisionTree)
     @test :maxdepth in hyperparameters(DecisionTree)
 end
@@ -129,16 +134,18 @@ end
     D = DecisionTree()
     hyperparameters!(D, :maxnodes, 8)
     @test hyperparameters(D, :maxnodes) == 8
+    hyperparameters!(D, :maxdepth, 5)
+    @test hyperparameters(D, :maxdepth) == 5
 end
 
+"""
+    maxnodes!(dt::DecisionTree, n::Integer)
+
+Deprecated. Use `hyperparameters!(dt, :maxnodes, n)` instead.
+"""
 function maxnodes!(dt::DecisionTree, n::Integer)
     @warn "DEPRECATED - use hyperparameters!(tree, :maxnodes, $(n))"
-    dt.maxnodes = n
-    return dt
-end
-function maxdepth!(dt::DecisionTree, n::Integer)
-    @warn "DEPRECATED - use hyperparameters!(tree, :maxdepth, $(n))"
-    dt.maxdepth = n
+    dt.maxnodes = Int(n)
     return dt
 end
 

@@ -27,6 +27,17 @@ Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
 STAC = "08e62803-e111-4f53-be9b-274ff296e9da"
 SpatialBoundaries = "8d2ba62a-3d23-4a2b-b692-6b63e9267be2"
 
+[sources]
+Fauxcurrences = {path = "Fauxcurrences"}
+GBIF = {path = "GBIF"}
+OccurrencesInterface = {path = "OccurrencesInterface"}
+Phylopic = {path = "Phylopic"}
+PseudoAbsences = {path = "PseudoAbsences"}
+SDeMo = {path = "SDeMo"}
+SimpleSDMDatasets = {path = "SimpleSDMDatasets"}
+SimpleSDMLayers = {path = "SimpleSDMLayers"}
+SimpleSDMPolygons = {path = "SimpleSDMPolygons"}
+
 [extensions]
 BivariateExtension = "Makie"
 GraticuleExtension = "Makie"
@@ -37,20 +48,11 @@ VSUPExtension = "Makie"
 [compat]
 Distances = "0.10"
 Downloads = "1"
-Fauxcurrences = "1"
-GBIF = "1"
 GeoJSON = "0.8"
 Makie = "0.21 - 0.24"
-OccurrencesInterface = "1"
-Phylopic = "1"
 PolygonOps = "0.1"
-PseudoAbsences = "1"
 Reexport = "1.2"
-SDeMo = "1"
 STAC = "0.1"
-SimpleSDMDatasets = "1"
-SimpleSDMLayers = "1"
-SimpleSDMPolygons = "1"
 SpatialBoundaries = "0.2"
 Statistics = "1"
 StatsBase = "0.34"

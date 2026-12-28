@@ -1,8 +1,15 @@
+"""
+    DecisionNode
+
+Mutable node structure for a `DecisionTree`. Stores parent and child links,
+the split `variable` index, split `value` threshold, node `prediction`,
+and `visited` state.
+"""
 Base.@kwdef mutable struct DecisionNode
     parent::Union{DecisionNode, Nothing} = nothing
     left::Union{DecisionNode, Nothing} = nothing
     right::Union{DecisionNode, Nothing} = nothing
-    variable::Integer = 0
+    variable::Int = 0
     value::Float64 = 0.0
     prediction::Float64 = 0.5
     visited::Bool = false

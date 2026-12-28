@@ -172,11 +172,16 @@ function maxnodes!(sdm::SDM, n)
     end
     return sdm
 end
+
+"""
+    maxdepth!(sdm::SDM, n)
+
+Deprecated. Use `hyperparameters!(classifier(sdm), :maxdepth, n)` instead.
+"""
 function maxdepth!(sdm::SDM, n)
-    @warn "DEPRECATED - use hyperparameters!(classifier(tree), :maxdepth, $(n))"
+    @warn "DEPRECATED - use hyperparameters!(classifier(sdm), :maxdepth, $(n))"
     if sdm.classifier isa DecisionTree
         maxdepth!(sdm.classifier, n)
-        return sdm
     end
     return sdm
 end

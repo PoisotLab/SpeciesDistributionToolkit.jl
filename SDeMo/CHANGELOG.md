@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `v1.11.2` - 2026-12-27
 
-- **improved** docstrings
+- **improved** docstrings throughout
 - **changed** the `julia` compat entry to `1.10`
+- **improved** the performance of calibration functions
+- **added** the option to call `AbstractCalibration` as functions
+- **added** the option to call `AbstractSMD` as functions
 
 ## `v1.11.1` - 2026-12-23
 

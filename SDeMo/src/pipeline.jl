@@ -179,3 +179,17 @@ end
     end
     cv = crossvalidate(model, kfold(model); absences = true)
 end
+
+function (m::AbstractSDM)(args...; kwargs... )
+    return predict(m, args...; kwargs...)
+end
+
+@testitem "We can call a model" begin
+    using Statistics
+    X, y, C = SDeMo.__demodata()
+    model = SDM(ZScore, NaiveBayes, X, y)
+    train!(model)
+    @test eltype(model()) == Bool
+    @test eltype(model(threshold=false)) <: Real
+    @test eltype(model(features(model); threshold=false)) <: Real
+end

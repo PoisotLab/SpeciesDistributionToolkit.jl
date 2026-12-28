@@ -17,7 +17,7 @@ import Tables
 import Maxnet
 
 # Demo data
-include("utilities/demodata.jl")
+include(joinpath("utilities", "demodata.jl"))
 
 # Error handling
 include("errors.jl")
@@ -38,71 +38,70 @@ include("hyperparameters.jl")
 export hyperparameters, hyperparameters!
 
 # Univariate transforms
-include("transformers/univariate.jl")
+include(joinpath("transformers", "univariate.jl"))
 export RawData, ZScore
 
-include("transformers/multivariate.jl")
+include(joinpath("transformers", "multivariate.jl"))
 export MultivariateTransform
 export KernelPCA, PCA, PPCA, Whitening
 
-include("transformers/chainedtransform.jl")
+include(joinpath("transformers", "chainedtransform.jl"))
 export ChainedTransform
 
 # Naive Bayes
-include("classifiers/naivebayes.jl")
+include(joinpath("classifiers", "naivebayes.jl"))
 export NaiveBayes
 
 # BIOCLIM
-include("classifiers/bioclim.jl")
+include(joinpath("classifiers", "bioclim.jl"))
 export BIOCLIM
 
 # Decision tree
-include("classifiers/decisiontree.jl")
+include(joinpath("classifiers", "decisiontree.jl"))
 export DecisionTree
 
 # Maxent
-include("classifiers/maxent.jl")
+include(joinpath("classifiers", "maxent.jl"))
 export Maxent
 
-# Logistic
+# Shared functions for gradient descent
 include("classifiers/shared-gradient-descent.jl")
-export Logistic
 
 # Logistic
-include("classifiers/logistic.jl")
+include(joinpath("classifiers", "logistic.jl"))
 export Logistic
 
 # Neural network
-include("classifiers/neuralnetwork.jl")
+include(joinpath("classifiers", "neuralnetwork.jl"))
 export NeuralNetwork
 
 
 # Bagging and ensembles
-include("ensembles/bagging.jl")
+include(joinpath("ensembles", "bagging.jl"))
 export Bagging, bagfeatures!, bootstrap, outofbag
 
-include("ensembles/ensemble.jl")
+include(joinpath("ensembles", "ensemble.jl"))
 export Ensemble
 
-include("ensembles/pipeline.jl")
+include(joinpath("ensembles", "pipeline.jl"))
 export models
 
 # Boosting
-include("boosting/adaboost.jl")
+include(joinpath("boosting", "adaboost.jl"))
 export AdaBoost
 
 # Calibration and correction
-include("calibration/calibration.jl")
+include(joinpath("calibration", "calibration.jl"))
 export AbstractCalibration
 export calibrate, correct
 
-include("calibration/platt.jl")
+include(joinpath("calibration", "platt.jl"))
 export PlattCalibration
 
-include("calibration/isotonic.jl")
+include(joinpath("calibration", "isotonic.jl"))
 export IsotonicCalibration
 
-include("calibration/reliability.jl")
+include(joinpath("calibration", "reliability.jl"))
 export reliability
 
 # Main pipeline
@@ -110,17 +109,17 @@ include("pipeline.jl")
 export predict, reset!, train!
 
 # Cross-validation code
-include("crossvalidation/confusionmatrix.jl")
+include(joinpath("crossvalidation", "confusionmatrix.jl"))
 export ConfusionMatrix
 
-include("crossvalidation/crossvalidation.jl")
+include(joinpath("crossvalidation", "crossvalidation.jl"))
 export holdout, kfold, leaveoneout, montecarlo
 export crossvalidate
 
-include("crossvalidation/null.jl")
+include(joinpath("crossvalidation", "null.jl"))
 export coinflip, constantnegative, constantpositive, noskill
 
-include("crossvalidation/validation.jl")
+include(joinpath("crossvalidation", "validation.jl"))
 export fnr, fpr, tnr, tpr
 export fdir, fomr, nlr, npv, plr, ppv
 export accuracy, balancedaccuracy, f1, fscore
@@ -131,7 +130,7 @@ export ci
 export brier
 
 # Variable selection
-include("variables/selection.jl")
+include(joinpath("variables", "selection.jl"))
 export VariableSelectionStrategy
 export AllVariables, BackwardSelection, ForwardSelection, StrictVarianceInflationFactor,
     VarianceInflationFactor
@@ -141,40 +140,40 @@ include("conformal.jl")
 export Conformal, risklevel, risklevel!
 
 # Explanations, etc
-include("explanations/counterfactual.jl")
+include(joinpath("explanations", "counterfactual.jl"))
 export counterfactual
 
-include("explanations/modelexplanations.jl")
+include(joinpath("explanations", "modelexplanations.jl"))
 export ModelExplanation
 export CeterisParibus, PartialDependence, PartialResponse, ShapleyMC
 export explainmodel
 
-include("explanations/featureimportance.jl")
+include(joinpath("explanations", "featureimportance.jl"))
 export PermutationImportance
 export featureimportance
 
-include("explanations/shapley.jl")
+include(joinpath("explanations", "shapley.jl"))
 export explain
 
-include("utilities/show.jl")
-include("utilities/copy.jl")
-include("utilities/io.jl")
+include(joinpath("utilities", "show.jl"))
+include(joinpath("utilities", "copy.jl"))
+include(joinpath("utilities", "io.jl"))
 export loadsdm, writesdm
 
-include("utilities/varia.jl")
+include(joinpath("utilities", "varia.jl"))
 export iqr
 
 # Occurrences Interface support
-include("interfaces/OccurrencesInterface.jl")
+include(joinpath("interfaces", "OccurrencesInterface.jl"))
 
 # Old variable functions, these have ALL been replaced by better alternatives
-include("deprecated/selection.jl")
+include(joinpath("deprecated", "selection.jl"))
 export backwardselection!, forwardselection!, noselection!
-include("deprecated/vif.jl")
+include(joinpath("deprecated", "vif.jl"))
 export stepwisevif!, vif
-include("deprecated/importance.jl")
+include(joinpath("deprecated", "importance.jl"))
 export variableimportance
-include("deprecated/partialresponse.jl")
+include(joinpath("deprecated", "partialresponse.jl"))
 export partialresponse
 
 end # module SDeMo

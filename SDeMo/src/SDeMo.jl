@@ -4,7 +4,6 @@ using TestItems
 
 import JSON
 import StatsAPI
-using Distributions
 using LinearAlgebra
 using MultivariateStats
 using Random

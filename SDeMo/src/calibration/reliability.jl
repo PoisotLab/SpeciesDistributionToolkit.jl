@@ -102,7 +102,7 @@ end
     X, y, C = SDeMo.__demodata()
     model = SDM(PCATransform, NaiveBayes, X, y)
     train!(model)
-    x, y = reliability(model, bins=12)
+    x, y = reliability(model, bins = 12)
     @test length(x) <= 12
     @test length(x) == length(y)
     for i in 2:length(x)
@@ -114,7 +114,7 @@ end
     X, y, C = SDeMo.__demodata()
     model = SDM(PCATransform, NaiveBayes, X, y)
     train!(model)
-    x, y = reliability(model; link=x -> clamp(x, 0.0, 1.0), bins=10)
+    x, y = reliability(model; link = x -> clamp(x, 0.0, 1.0), bins = 10)
     @test length(x) <= 10
     @test length(x) == length(y)
 end
@@ -124,7 +124,7 @@ end
     model = SDM(PCATransform, NaiveBayes, X, y)
     train!(model)
     cal = calibrate(PlattCalibration, model)
-    x, y = reliability(model; link=cal, bins=10)
+    x, y = reliability(model; link = cal, bins = 10)
     @test length(x) <= 10
     @test length(x) == length(y)
 end
@@ -132,7 +132,7 @@ end
 @testitem "We have all observations including the maximum in calibration bins" begin
     x = [0.0, 0.5, 1.0]
     y = [false, true, true]
-    bx, by, bw = SDeMo._calibration_bins(x, y, 3; weights=true)
+    bx, by, bw = SDeMo._calibration_bins(x, y, 3; weights = true)
     @test sum(bw) ≈ length(bx)
     @test maximum(bx) == 1.0
 end

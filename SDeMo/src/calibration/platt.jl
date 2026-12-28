@@ -3,7 +3,7 @@
 
 Stores the logistic scaling parameters `A` and `B` for Platt calibration.
 """
-Base.@kwdef struct PlattCalibration{T<:AbstractFloat} <: AbstractCalibration
+Base.@kwdef struct PlattCalibration{T <: AbstractFloat} <: AbstractCalibration
     A::T = 0.0
     B::T = 0.0
 end
@@ -43,13 +43,13 @@ _keywordsfor(::Type{PlattCalibration}) = [:maxiter, :tol]
 Computes the Platt scaling negative log-likelihood objective without allocations.
 """
 function _platt_objective(
-    x::AbstractVector{<:Real},
-    y::AbstractVector{Bool},
-    A::Real,
-    B::Real,
-    t₀::Real,
-    t₁::Real,
-)
+        x::AbstractVector{<:Real},
+        y::AbstractVector{Bool},
+        A::Real,
+        B::Real,
+        t₀::Real,
+        t₁::Real,
+    )
     fval = 0.0
     @inbounds for i in eachindex(x, y)
         ti = y[i] ? t₁ : t₀
@@ -70,18 +70,18 @@ Returns a `PlattCalibration` object optimized with Newton's method for the
 predictions `x` and observations `y`.
 """
 function calibrate(
-    ::Type{PlattCalibration},
-    x::AbstractVector{<:Real},
-    y::AbstractVector{Bool};
-    maxiter::Integer=1_000,
-    tol::Real=1e-5,
-)
+        ::Type{PlattCalibration},
+        x::AbstractVector{<:Real},
+        y::AbstractVector{Bool};
+        maxiter::Integer = 1_000,
+        tol::Real = 1.0e-5,
+    )
     n₀ = sum(y)
     n₁ = length(y) - n₀
 
     # Newton method parameters
-    minstep = 1e-10
-    σ = 1e-12
+    minstep = 1.0e-10
+    σ = 1.0e-12
 
     # Updated targets with a correction for prevalence
     t₁ = (n₁ + 1.0) / (n₁ + 2.0)
@@ -173,7 +173,7 @@ end
 end
 
 @testitem "We can evaluate PlattCalibration using both callable and correct interfaces" begin
-    cal = PlattCalibration(A=-1.0, B=0.0)
+    cal = PlattCalibration(A = -1.0, B = 0.0)
     @test cal(0.0) ≈ 0.5
     @test correct(cal, 0.0) ≈ 0.5
     @test cal(2.0) ≈ 1.0 / (1.0 + exp(-2.0))
@@ -181,13 +181,13 @@ end
 end
 
 @testitem "We can evaluate PlattCalibration on a vector of real numbers" begin
-    cal = PlattCalibration(A=-1.0, B=0.0)
+    cal = PlattCalibration(A = -1.0, B = 0.0)
     inputs = [-1.0, 0.0, 1.0]
     expected = [1.0 / (1.0 + exp(1.0)), 0.5, 1.0 / (1.0 + exp(-1.0))]
     @test cal(inputs) ≈ expected
 end
 
 @testitem "We can evaluate PlattCalibration on mixed Real vector types" begin
-    cal = PlattCalibration(A=-1.0, B=0.0)
+    cal = PlattCalibration(A = -1.0, B = 0.0)
     @test cal([0, 1]) ≈ [0.5, 1.0 / (1.0 + exp(-1.0))]
 end

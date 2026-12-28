@@ -128,8 +128,8 @@ function outofbag(ensemble::Bagging; kwargs...)
             push!(done_instances, instance)
             pred = [
                 predict(ensemble.models[i], ensemble.model.X[:, instance]; kwargs...)
-                for
-                i in valid_models
+                    for
+                    i in valid_models
             ]
             push!(outcomes, majority(pred))
         end

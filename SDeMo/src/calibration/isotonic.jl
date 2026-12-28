@@ -4,7 +4,7 @@
 Stores the step-function representation of an isotonic regression calibration
 with sorted `breakpoints` and corresponding pooled `values`.
 """
-struct IsotonicCalibration{Tx<:Real,Tv<:AbstractFloat} <: AbstractCalibration
+struct IsotonicCalibration{Tx <: Real, Tv <: AbstractFloat} <: AbstractCalibration
     breakpoints::Vector{Tx}
     values::Vector{Tv}
 end
@@ -45,12 +45,12 @@ Returns the isotonic calibration result for the predictions `x` and observations
 which gives less importance to bins with a lower membership.
 """
 function calibrate(
-    ::Type{IsotonicCalibration},
-    x::AbstractVector{<:Real},
-    y::AbstractVector{Bool};
-    bins::Integer=25,
-)
-    X, Y, W = SDeMo._calibration_bins(x, y, bins; weights=true)
+        ::Type{IsotonicCalibration},
+        x::AbstractVector{<:Real},
+        y::AbstractVector{Bool};
+        bins::Integer = 25,
+    )
+    X, Y, W = SDeMo._calibration_bins(x, y, bins; weights = true)
     return _pava(X, Y, W)
 end
 
@@ -62,10 +62,10 @@ stack-based approach. Returns an `IsotonicCalibration` object containing the
 step-function breakpoints and pooled values.
 """
 function _pava(
-    x::AbstractVector{Tx},
-    y::AbstractVector{Ty},
-    w::AbstractVector{Tw},
-) where {Tx<:Real,Ty<:Real,Tw<:Real}
+        x::AbstractVector{Tx},
+        y::AbstractVector{Ty},
+        w::AbstractVector{Tw},
+    ) where {Tx <: Real, Ty <: Real, Tw <: Real}
     n = length(y)
     Tv = float(promote_type(Ty, Tw))
 
@@ -111,7 +111,7 @@ end
     X, y, C = SDeMo.__demodata()
     model = SDM(PCATransform, NaiveBayes, X, y)
     train!(model)
-    C = calibrate(IsotonicCalibration, model; bins=12)
+    C = calibrate(IsotonicCalibration, model; bins = 12)
     @test typeof(C) <: IsotonicCalibration
 end
 

@@ -24,11 +24,11 @@ include("errors.jl")
 export UntrainedModelError
 # Types
 include("models.jl")
-export AbstractSDM, AbstractEnsembleSDM, AbstractBoostedSDM
-export Transformer, Classifier
+export AbstractBoostedSDM, AbstractEnsembleSDM, AbstractSDM
+export Classifier, Transformer
 export SDM
 export isgeoreferenced, istrained
-export threshold, features, labels, variables, instance
+export features, instance, labels, threshold, variables
 export threshold!, variables!
 export classifier, transformer
 export classifier!, transformer!
@@ -43,7 +43,7 @@ export RawData, ZScore
 
 include("transformers/multivariate.jl")
 export MultivariateTransform
-export PCA, PPCA, KernelPCA, Whitening
+export KernelPCA, PCA, PPCA, Whitening
 
 include("transformers/chainedtransform.jl")
 export ChainedTransform
@@ -75,7 +75,7 @@ export NeuralNetwork
 
 # Bagging and ensembles
 include("ensembles/bagging.jl")
-export Bagging, outofbag, bootstrap, bagfeatures!
+export Bagging, bagfeatures!, bootstrap, outofbag
 
 include("ensembles/ensemble.jl")
 export Ensemble
@@ -103,24 +103,24 @@ export reliability
 
 # Main pipeline
 include("pipeline.jl")
-export reset!, train!, predict
+export predict, reset!, train!
 
 # Cross-validation code
 include("crossvalidation/confusionmatrix.jl")
 export ConfusionMatrix
 
 include("crossvalidation/crossvalidation.jl")
-export leaveoneout, kfold, holdout, montecarlo
+export holdout, kfold, leaveoneout, montecarlo
 export crossvalidate
 
 include("crossvalidation/null.jl")
-export noskill, coinflip, constantnegative, constantpositive
+export coinflip, constantnegative, constantpositive, noskill
 
 include("crossvalidation/validation.jl")
-export tpr, tnr, fpr, fnr
-export ppv, npv, fdir, fomr, plr, nlr
+export fnr, fpr, tnr, tpr
+export fdir, fomr, nlr, npv, plr, ppv
 export accuracy, balancedaccuracy, f1, fscore
-export trueskill, markedness, dor, κ, mcc
+export dor, markedness, mcc, trueskill, κ
 export gmean
 export crossentropyloss
 export ci
@@ -129,12 +129,12 @@ export brier
 # Variable selection
 include("variables/selection.jl")
 export VariableSelectionStrategy
-export ForwardSelection,
-    BackwardSelection, AllVariables, VarianceInflationFactor, StrictVarianceInflationFactor
+export AllVariables, BackwardSelection, ForwardSelection, StrictVarianceInflationFactor,
+    VarianceInflationFactor
 
 # Conformal prediction
 include("conformal.jl")
-export risklevel, risklevel!, Conformal
+export Conformal, risklevel, risklevel!
 
 # Explanations, etc
 include("explanations/counterfactual.jl")
@@ -142,7 +142,7 @@ export counterfactual
 
 include("explanations/modelexplanations.jl")
 export ModelExplanation
-export PartialResponse, CeterisParibus, PartialDependence, ShapleyMC
+export CeterisParibus, PartialDependence, PartialResponse, ShapleyMC
 export explainmodel
 
 include("explanations/featureimportance.jl")
@@ -155,7 +155,7 @@ export explain
 include("utilities/show.jl")
 include("utilities/copy.jl")
 include("utilities/io.jl")
-export writesdm, loadsdm
+export loadsdm, writesdm
 
 include("utilities/varia.jl")
 export iqr
@@ -165,7 +165,7 @@ include("interfaces/OccurrencesInterface.jl")
 
 # Old variable functions, these have ALL been replaced by better alternatives
 include("deprecated/selection.jl")
-export noselection!, forwardselection!, backwardselection!
+export backwardselection!, forwardselection!, noselection!
 include("deprecated/vif.jl")
 export stepwisevif!, vif
 include("deprecated/importance.jl")

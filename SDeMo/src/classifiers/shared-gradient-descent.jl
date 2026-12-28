@@ -1,10 +1,49 @@
 """
-    sigmoid(z::T) where {T<:Number}
+    sigmoid(z::T) where {T <: Real}
 
 Compute the logistic sigmoid of `z` with clamping to avoid floating-point
-overflow.
+overflow. Converts integer inputs to floating-point.
 """
-sigmoid(z::T) where {T <: Number} = one(T) / (one(T) + exp(-clamp(z, T(-500), T(500))))
+function sigmoid(z::T) where {T <: Real}
+    F = float(T)
+    zf = F(z)
+    # Clamp within the safe exponent range for the floating-point type
+    limit = F(500)
+    if F === Float32
+        limit = F(80)
+    elseif F === Float16
+        limit = F(10)
+    end
+    return one(F) / (one(F) + exp(-clamp(zf, -limit, limit)))
+end
+
+"""
+    relu(z::T) where {T <: Real}
+
+Compute the Rectified Linear Unit (ReLU) activation of `z`, returning
+`max(zero(T), z)`.
+"""
+relu(z::T) where {T <: Real} = max(zero(T), z)
+
+"""
+    leaky_relu(z::T) where {T <: Real}
+
+Compute the Leaky ReLU activation of `z`. Returns `z` if `z` is greater than
+`zero(T)`, and `0.01 * z` otherwise. Preserves floating-point types and
+promotes integers to `Float64`.
+"""
+function leaky_relu(z::T) where {T <: Real}
+    F = float(T)
+    zf = F(z)
+    return zf > zero(F) ? zf : F(0.01) * zf
+end
+
+"""
+    swish(z::T) where {T <: Real}
+
+Compute the Swish activation of `z`, defined as `z * sigmoid(z)`.
+"""
+swish(z::T) where {T <: Real} = z * sigmoid(z)
 
 """
     _sigmoid!(store::AbstractVector{<:AbstractFloat}, z::AbstractVector{<:AbstractFloat})
@@ -117,4 +156,63 @@ end
     @test μ == [3.0, 10.0]
     @test σ[2] == 1.0
     @test X_std ≈ SDeMo._standardize(μ, σ, X)
+end
+
+@testitem "We can compute sigmoid values and prevent overflow" begin
+    @test sigmoid(0.0) ≈ 0.5
+    @test sigmoid(1000.0) ≈ 1.0
+    @test sigmoid(-1000.0) ≈ 0.0
+end
+
+@testitem "We can compute relu values" begin
+    @test relu(2.5) == 2.5
+    @test relu(0.0) == 0.0
+    @test relu(-3.0) == 0.0
+end
+
+@testitem "We can compute leaky_relu values" begin
+    @test leaky_relu(2.5) == 2.5
+    @test leaky_relu(0.0) == 0.0
+    @test leaky_relu(-2.0) ≈ -0.02
+end
+
+@testitem "We can compute swish values" begin
+    @test swish(0.0) == 0.0
+    @test swish(1.0) ≈ 1.0 / (1.0 + exp(-1.0))
+    @test swish(-1.0) ≈ -1.0 / (1.0 + exp(1.0))
+end
+
+@testitem "We can compute sigmoid for Float64, Float32, Float16, and Int" begin
+    @test sigmoid(0.0) ≈ 0.5
+    @test sigmoid(0.0f0) isa Float32
+    @test sigmoid(Float16(0.0)) isa Float16
+    @test sigmoid(0) isa Float64
+    @test sigmoid(1000.0) ≈ 1.0
+    @test sigmoid(-1000.0) ≈ 0.0
+    @test sigmoid(100.0f0) ≈ 1.0f0
+    @test sigmoid(Float16(20.0)) ≈ Float16(1.0)
+end
+
+@testitem "We can compute relu while preserving Real types" begin
+    @test relu(2.5) === 2.5
+    @test relu(-3.0) === 0.0
+    @test relu(2.5f0) === 2.5f0
+    @test relu(-3) === 0
+    @test relu(5) === 5
+end
+
+@testitem "We can compute leaky_relu for different Real types" begin
+    @test leaky_relu(2.5) === 2.5
+    @test leaky_relu(-2.0) ≈ -0.02
+    @test leaky_relu(-2.0f0) isa Float32
+    @test leaky_relu(-2.0f0) ≈ -0.02f0
+    @test leaky_relu(-2) isa Float64
+    @test leaky_relu(-2) ≈ -0.02
+end
+
+@testitem "We can compute swish for different Real types" begin
+    @test swish(0.0) === 0.0
+    @test swish(1.0) ≈ 1.0 / (1.0 + exp(-1.0))
+    @test swish(1.0f0) isa Float32
+    @test swish(1) isa Float64
 end

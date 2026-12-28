@@ -75,7 +75,6 @@ export Logistic
 include(joinpath("classifiers", "neuralnetwork.jl"))
 export NeuralNetwork
 
-
 # Bagging and ensembles
 include(joinpath("ensembles", "bagging.jl"))
 export Bagging, bagfeatures!, bootstrap, outofbag

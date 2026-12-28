@@ -82,11 +82,6 @@ struct TrainingWorkspace
     eval_buf_b::Matrix{Float64}
 end
 
-# Activation functions for the neural network (sigmoid is defined in common.jl)
-relu(z) = max(0.0, z)
-leaky_relu(z) = z > 0.0 ? z : 0.01 * z
-swish(z) = z * sigmoid(z)
-
 """
     _activation_deriv(f::Function, z::Float64)
 

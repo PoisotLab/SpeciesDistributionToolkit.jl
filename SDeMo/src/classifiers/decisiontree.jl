@@ -109,12 +109,13 @@ end
 """
     DecisionTree
 
-The depth and number of nodes can be adjusted with `maxnodes!` and `maxdepth!`.
+Binary decision tree classifier. Adjust maximum leaf count and depth with
+`hyperparameters!`.
 """
 Base.@kwdef mutable struct DecisionTree <: Classifier
     root::DecisionNode = DecisionNode()
-    maxnodes::Integer = 12
-    maxdepth::Integer = 7
+    maxnodes::Int = 12
+    maxdepth::Int = 7
 end
 
 hyperparameters(::Type{DecisionTree}) = (:maxnodes, :maxdepth)

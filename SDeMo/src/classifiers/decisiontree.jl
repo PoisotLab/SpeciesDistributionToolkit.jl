@@ -96,8 +96,8 @@ function maxdepth!(sdm::SDM, n)
 end
 
 """
-    _is_in_node_parent(::Nothing, X) -> BitVector
-    _is_in_node_parent(dn::DecisionNode, X) -> BitVector
+    _is_in_node_parent(::Nothing, X)
+    _is_in_node_parent(dn::DecisionNode, X)
 
 Return a `BitVector` indicating which samples in `X` pass the split condition
 from `dn.parent` to reach `dn`.
@@ -124,8 +124,8 @@ function _is_in_node_parent(dn::DecisionNode, X)
 end
 
 """
-    _pool(::Nothing, X) -> BitVector
-    _pool(dn::DecisionNode, X) -> BitVector
+    _pool(::Nothing, X)
+    _pool(dn::DecisionNode, X)
 
 Return a `BitVector` mask of all samples in `X` that reach `dn`.
 """
@@ -168,9 +168,7 @@ end
 _entropy(x::AbstractVector{Bool}) = _entropy(mean(x))
 
 """
-    _tips(::Nothing) -> Vector{DecisionNode}
-    _tips(dt::DecisionTree) -> Vector{DecisionNode}
-    _tips(dn::DecisionNode) -> Vector{DecisionNode}
+    _tips(dt::DecisionTree)
 
 Collect all leaf nodes of a tree or subtree into a single allocated vector.
 """
@@ -203,9 +201,7 @@ function _collect_tips!(out::Vector{DecisionNode}, dn::DecisionNode)
 end
 
 """
-    _depth(dt::DecisionTree) -> Int
-    _depth(dn::DecisionNode) -> Int
-    _depth(::Nothing) -> Int
+    _depth(dt::Union{DecisionNode,DecisionTree,Nothing})
 
 Compute the depth of a tree or node.
 """
@@ -214,7 +210,7 @@ _depth(dn::DecisionNode) = isnothing(dn.parent) ? 1 : 1 + _depth(dn.parent)
 _depth(::Nothing) = 0
 
 """
-    _merge!(dn::DecisionNode) -> DecisionNode
+    _merge!(dn::DecisionNode)
 
 Collapse `dn` into a leaf node by removing its children and resetting its split.
 """
@@ -227,7 +223,7 @@ function _merge!(dn::DecisionNode)
 end
 
 """
-    _twigs(dt::DecisionTree) -> Vector{DecisionNode}
+    _twigs(dt::DecisionTree)
 
 Return all internal nodes whose left and right children are both leaves.
 """
@@ -249,7 +245,7 @@ function _twigs(dt::DecisionTree)
 end
 
 """
-    _information_gain(dn::DecisionNode, X::AbstractMatrix, y::AbstractVector{Bool}) -> Float64
+    _information_gain(dn::DecisionNode, X::AbstractMatrix, y::AbstractVector{Bool})
 
 Compute the information gain of the split at `dn` over its active sample pool.
 """
@@ -291,7 +287,7 @@ function _information_gain(dn::DecisionNode, X::AbstractMatrix, y::AbstractVecto
 end
 
 """
-    _prune!(tree::DecisionTree, X::AbstractMatrix, y::AbstractVector{Bool}) -> DecisionTree
+    _prune!(tree::DecisionTree, X::AbstractMatrix, y::AbstractVector{Bool})
 
 Merge the twig in `tree` with the lowest contribution to information gain.
 """
@@ -314,7 +310,7 @@ function _prune!(tree::DecisionTree, X::AbstractMatrix, y::AbstractVector{Bool})
 end
 
 """
-    train!(dn::DecisionNode, X::AbstractMatrix, y::AbstractVector{Bool}; kwargs...) -> DecisionNode
+    train!(dn::DecisionNode, X::AbstractMatrix, y::AbstractVector{Bool}; kwargs...)
 
 Find the best binary split for `dn` in O(D * N log N) time by sorting each feature
 once and scanning incrementally for maximum information gain.
@@ -406,7 +402,7 @@ Return the default baseline prediction value (`0.5`) for a `DecisionTree`.
 Base.zero(::Type{DecisionTree}) = 0.5
 
 """
-    train!(dt::DecisionTree, y::AbstractVector{Bool}, X::AbstractMatrix{<:Real}; kwargs...) -> DecisionTree
+    train!(dt::DecisionTree, y::AbstractVector{Bool}, X::AbstractMatrix{<:Real}; kwargs...)
 
 Train a `DecisionTree` on target vector `y` and feature matrix `X` using views
 to avoid copying subsets at each node.
@@ -440,9 +436,9 @@ function train!(
 end
 
 """
-    StatsAPI.predict(dt::DecisionTree, x::AbstractVector{<:Real}) -> Float64
-    StatsAPI.predict(dn::DecisionNode, x::AbstractVector{<:Real}) -> Float64
-    StatsAPI.predict(dt::DecisionTree, X::AbstractMatrix{<:Real}) -> Vector{Float64}
+    StatsAPI.predict(dt::DecisionTree, x::AbstractVector{<:Real})
+    StatsAPI.predict(dn::DecisionNode, x::AbstractVector{<:Real})
+    StatsAPI.predict(dt::DecisionTree, X::AbstractMatrix{<:Real})
 
 Predict the probability for a single feature vector `x` or each column of `X`.
 """

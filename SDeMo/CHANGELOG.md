@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **changed** the `julia` compat entry to `1.10`
 - **improved** the performance of calibration functions
 - **added** the option to call `AbstractCalibration` as functions
-- **added** the option to call `AbstractSMD` as functions
+- **added** the option to call `AbstractSDM` as functions
+- **improved** the performance of `Logistic`
 
 ## `v1.11.1` - 2026-12-23
 

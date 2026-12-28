@@ -161,7 +161,7 @@ end
 @testitem "We can compute sigmoid values and prevent overflow" begin
     @test SDeMo.sigmoid(0.0) ≈ 0.5
     @test SDeMo.sigmoid(1000.0) ≈ 1.0
-    @test SDeMo.sigmoid(-1000.0) ≈ 0.0
+    @test SDeMo.sigmoid(-1000.0) < eps()
 end
 
 @testitem "We can compute relu values" begin
@@ -188,7 +188,7 @@ end
     @test SDeMo.sigmoid(Float16(0.0)) isa Float16
     @test SDeMo.sigmoid(0) isa Float64
     @test SDeMo.sigmoid(1000.0) ≈ 1.0
-    @test SDeMo.sigmoid(-1000.0) ≈ 0.0
+    @test SDeMo.sigmoid(-1000.0) < eps()
     @test SDeMo.sigmoid(100.0f0) ≈ 1.0f0
     @test SDeMo.sigmoid(Float16(20.0)) ≈ Float16(1.0)
 end

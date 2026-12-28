@@ -240,7 +240,7 @@ function _twigs(dt::DecisionTree)
         if !isnothing(p) && !(p in seen)
             push!(seen, p)
             if !isnothing(p.left) && !isnothing(p.right) &&
-               iszero(p.left.variable) && iszero(p.right.variable)
+                    iszero(p.left.variable) && iszero(p.right.variable)
                 push!(twig_nodes, p)
             end
         end
@@ -320,11 +320,11 @@ Find the best binary split for `dn` in O(D * N log N) time by sorting each featu
 once and scanning incrementally for maximum information gain.
 """
 function train!(
-    dn::DecisionNode,
-    X::AbstractMatrix,
-    y::AbstractVector{Bool};
-    kwargs...,
-)
+        dn::DecisionNode,
+        X::AbstractMatrix,
+        y::AbstractVector{Bool};
+        kwargs...,
+    )
     if dn.visited
         return dn
     end
@@ -412,11 +412,11 @@ Train a `DecisionTree` on target vector `y` and feature matrix `X` using views
 to avoid copying subsets at each node.
 """
 function train!(
-    dt::DecisionTree,
-    y::AbstractVector{Bool},
-    X::AbstractMatrix{T};
-    kwargs...,
-) where {T <: Real}
+        dt::DecisionTree,
+        y::AbstractVector{Bool},
+        X::AbstractMatrix{T};
+        kwargs...,
+    ) where {T <: Real}
     root = DecisionNode()
     root.prediction = mean(y)
     dt.root = root

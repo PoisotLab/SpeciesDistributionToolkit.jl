@@ -6,24 +6,31 @@ in a single O(n) pass without intermediate slice allocations. Returns the bin
 mean scores, bin mean outcomes, and normalized bin weights.
 """
 function _calibration_bins(
-        x::AbstractVector{Tx},
+        x::AbstractVector{T},
         y::AbstractVector{Bool},
         bins::Integer;
         weights::Bool = false,
-    ) where {Tx <: Real}
+    ) where {T <: Real}
+
+    # This collects basic information on the bins
     nbins = bins - 1
     xmin, xmax = extrema(x)
-    Tf = float(Tx)
+    # We grab the floating point representation of the x values
+    Tf = float(T)
 
+    # This is the pre-allocated bin information
     sums_x = zeros(Tf, nbins)
     sums_y = zeros(Int, nbins)
     counts = zeros(Int, nbins)
 
+    # We check that there is more than a single x value
     if xmin == xmax
+        # If this is not the case, we have a single bin - so this is easy
         counts[1] = length(x)
         sums_x[1] = sum(x)
         sums_y[1] = sum(y)
     else
+        # If this is not the case, we have many bins
         scale = nbins / (xmax - xmin)
         @inbounds for i in eachindex(x, y)
             xi = x[i]
@@ -129,10 +136,27 @@ end
     @test length(x) == length(y)
 end
 
-@testitem "We have all observations including the maximum in calibration bins" begin
-    x = [0.0, 0.5, 1.0]
-    y = [false, true, true]
-    bx, by, bw = SDeMo._calibration_bins(x, y, 3; weights = true)
+@testitem "We have the extrema in the calibration bins" begin
+    x = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    y = [false, false, false, true, false, true, false, true, true, true, true]
+    bx, by, bw = SDeMo._calibration_bins(x, y, 4; weights = true)
+    @test length(bx) == 3
     @test sum(bw) ≈ length(bx)
-    @test maximum(bx) == 1.0
+    @test bx[1] ≈ (0.0 + 0.1 + 0.2 + 0.3) / 4
+    @test bx[2] ≈ (0.4 + 0.5 + 0.6) / 3
+    @test bx[3] ≈ (0.7 + 0.8 + 0.9 + 1.0) / 4
+    @test by[1] ≈ 1 / 4
+    @test by[2] ≈ 1 / 3
+    @test by[3] ≈ 4 / 4
+    @test bw ≈ [4, 3, 4] .* (3 / 11)
+end
+
+@testitem "We can compute calibration bins when all x values are identical" begin
+    x = [0.5, 0.5, 0.5, 0.5, 0.5]
+    y = [false, true, false, true, true]
+    bx, by, bw = SDeMo._calibration_bins(x, y, 4; weights = true)
+    @test length(bx) == 1
+    @test bx[1] ≈ 0.5
+    @test by[1] ≈ 3 / 5
+    @test bw[1] ≈ 1.0
 end

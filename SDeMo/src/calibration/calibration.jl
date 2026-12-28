@@ -54,8 +54,8 @@ end
 Generates the calibration data, by optionally specifying some `samples` used for
 ground truthing.
 """
-function _calibrationdata(sdm::T; samples=:, kwargs...) where {T <: AbstractSDM}
-    scores = predict(sdm; threshold=false, kwargs...)[samples]
+function _calibrationdata(sdm::T; samples = :, kwargs...) where {T <: AbstractSDM}
+    scores = predict(sdm; threshold = false, kwargs...)[samples]
     truth = labels(sdm)[samples]
     return (scores, truth)
 end
@@ -94,7 +94,7 @@ end
     model = SDM(PCATransform, NaiveBayes, X, y)
     train!(model)
     @assert IsotonicCalibration <: AbstractCalibration
-    C = calibrate(IsotonicCalibration, model, bins=15, samples=bootstrap(model)[1][1])
+    C = calibrate(IsotonicCalibration, model, bins = 15, samples = bootstrap(model)[1][1])
     @test typeof(C) <: IsotonicCalibration
 end
 
@@ -104,7 +104,7 @@ end
     train!(model)
     @assert IsotonicCalibration <: AbstractCalibration
     folds = first.(bootstrap(model))
-    C = [calibrate(IsotonicCalibration, model; samples=s, bins=35) for s in folds]
+    C = [calibrate(IsotonicCalibration, model; samples = s, bins = 35) for s in folds]
 end
 
 @testitem "We can do Platt calibration (bootstrapped values)" begin
@@ -113,7 +113,7 @@ end
     train!(model)
     @assert PlattCalibration <: AbstractCalibration
     folds = first.(bootstrap(model))
-    C = [calibrate(PlattCalibration, model; samples=s) for s in folds]
+    C = [calibrate(PlattCalibration, model; samples = s) for s in folds]
 end
 
 @testitem "We can do Platt calibration with samples matching direct subset calibration" begin
@@ -122,24 +122,24 @@ end
     train!(model)
     @assert PlattCalibration <: AbstractCalibration
 
-    scores = predict(model; threshold=false)
+    scores = predict(model; threshold = false)
     truth = labels(model)
 
     C_all = calibrate(PlattCalibration, model)
-    C_colon = calibrate(PlattCalibration, model; samples=:)
+    C_colon = calibrate(PlattCalibration, model; samples = :)
     @test typeof(C_all) <: PlattCalibration
     @test typeof(C_colon) <: PlattCalibration
     @test correct(C_all).(scores) ≈ correct(C_colon).(scores)
 
     s = first(bootstrap(model))[1]
-    C_sub = calibrate(PlattCalibration, model; samples=s)
+    C_sub = calibrate(PlattCalibration, model; samples = s)
     C_direct = calibrate(PlattCalibration, scores[s], truth[s])
     @test typeof(C_sub) <: PlattCalibration
     @test correct(C_sub).(scores) ≈ correct(C_direct).(scores)
 
     mask = falses(length(truth))
     mask[s] .= true
-    C_mask = calibrate(PlattCalibration, model; samples=mask)
+    C_mask = calibrate(PlattCalibration, model; samples = mask)
     @test correct(C_mask).(scores) ≈ correct(C_sub).(scores)
 end
 
@@ -149,12 +149,12 @@ end
     train!(model)
     @assert IsotonicCalibration <: AbstractCalibration
 
-    scores = predict(model; threshold=false)
+    scores = predict(model; threshold = false)
     truth = labels(model)
     s = first(bootstrap(model))[1]
 
-    C_sub = calibrate(IsotonicCalibration, model; bins=15, samples=s)
-    C_direct = calibrate(IsotonicCalibration, scores[s], truth[s]; bins=15)
+    C_sub = calibrate(IsotonicCalibration, model; bins = 15, samples = s)
+    C_direct = calibrate(IsotonicCalibration, scores[s], truth[s]; bins = 15)
     @test typeof(C_sub) <: IsotonicCalibration
     @test correct(C_sub).(scores) ≈ correct(C_direct).(scores)
 end
@@ -167,9 +167,9 @@ end
     train!(model)
     @assert PlattCalibration <: AbstractCalibration
 
-    scores = predict(model; threshold=false)
+    scores = predict(model; threshold = false)
     folds = first.(bootstrap(model))
-    C = [calibrate(PlattCalibration, model; samples=s) for s in folds]
+    C = [calibrate(PlattCalibration, model; samples = s) for s in folds]
 
     @test C isa Vector{<:PlattCalibration}
     @test length(C) == length(folds)
@@ -187,9 +187,9 @@ end
     train!(model)
     @assert IsotonicCalibration <: AbstractCalibration
 
-    scores = predict(model; threshold=false)
+    scores = predict(model; threshold = false)
     folds = first.(bootstrap(model))
-    C = [calibrate(IsotonicCalibration, model; samples=s, bins=35) for s in folds]
+    C = [calibrate(IsotonicCalibration, model; samples = s, bins = 35) for s in folds]
 
     @test C isa Vector{<:IsotonicCalibration}
     @test length(C) == length(folds)

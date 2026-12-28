@@ -10,19 +10,19 @@ struct IsotonicCalibration{Tx <: Real, Tv <: AbstractFloat} <: AbstractCalibrati
 end
 
 """
-    (cal::IsotonicCalibration)(x_new::Real)
+    (cal::IsotonicCalibration)(x::Real)
 
-Evaluates the isotonic calibration step function at `x_new` without allocations.
+Evaluates the isotonic calibration step function at `x` without allocations.
 """
-function (cal::IsotonicCalibration)(x_new::Real)
+function (cal::IsotonicCalibration)(x::Real)
     bp = cal.breakpoints
     vals = cal.values
-    if x_new <= bp[1]
+    if x <= bp[1]
         return vals[1]
-    elseif x_new > bp[end]
+    elseif x > bp[end]
         return vals[end]
     else
-        idx = searchsortedlast(@view(bp[1:(end - 1)]), x_new)
+        idx = searchsortedlast(@view(bp[1:(end - 1)]), x)
         return vals[idx]
     end
 end

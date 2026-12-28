@@ -9,22 +9,22 @@ Base.@kwdef struct PlattCalibration{T <: AbstractFloat} <: AbstractCalibration
 end
 
 """
-    (cal::PlattCalibration)(x_new::Real)
+    (cal::PlattCalibration)(x::Real)
 
-Evaluates the Platt calibration logistic function at `x_new` without allocations.
+Evaluates the Platt calibration logistic function at `x` without allocations.
 """
-function (cal::PlattCalibration)(x_new::Real)
-    return 1.0 / (1.0 + exp(cal.A * x_new + cal.B))
+function (cal::PlattCalibration)(x::Real)
+    return 1.0 / (1.0 + exp(cal.A * x + cal.B))
 end
 
 """
-    (cal::PlattCalibration)(x_new::AbstractVector{<:Real})
+    (cal::PlattCalibration)(x::AbstractVector{<:Real})
 
 Evaluates the Platt calibration logistic function element-wise on the vector
-`x_new` and returns a vector of calibrated values.
+`x` and returns a vector of calibrated values.
 """
-function (cal::PlattCalibration)(x_new::AbstractVector{<:Real})
-    return cal.(x_new)
+function (cal::PlattCalibration)(x::AbstractVector{<:Real})
+    return cal.(x)
 end
 
 """

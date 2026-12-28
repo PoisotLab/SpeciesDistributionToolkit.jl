@@ -152,7 +152,7 @@ end
     hyperparameters!(classifier(sdm), :epochs, 100)
     hyperparameters!(classifier(sdm), :interactions, :self)
     hyperparameters!(classifier(sdm), :η, 1e-5)
-    hyperparameters!(classifier(sdm), :patience, false)
+    hyperparameters!(classifier(sdm), :patience, 25)
     train!(sdm)
     tf = tempname()
     writesdm(tf, sdm)

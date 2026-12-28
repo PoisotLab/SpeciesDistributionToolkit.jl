@@ -267,14 +267,17 @@ function _information_gain(dn::DecisionNode, X::AbstractMatrix, y::AbstractVecto
 end
 
 """
-    _prune!(tree, X, y)
+    _prune!(tree::DecisionTree, X::AbstractMatrix, y::AbstractVector{Bool}) -> DecisionTree
 
-This function will take each twig in a tree, and merge the one with the worst
-contribution to information gain.
+Merge the twig in `tree` with the lowest contribution to information gain.
 """
-function _prune!(tree, X, y)
-    all_tree_twigs = twigs(tree)
-    worst_info, worst_index = Inf, 0
+function _prune!(tree::DecisionTree, X::AbstractMatrix, y::AbstractVector{Bool})
+    all_tree_twigs = _twigs(tree)
+    if isempty(all_tree_twigs)
+        return tree
+    end
+    worst_info = Inf
+    worst_index = 1
     for i in eachindex(all_tree_twigs)
         ef = _information_gain(all_tree_twigs[i], X, y)
         if ef < worst_info
@@ -282,7 +285,7 @@ function _prune!(tree, X, y)
             worst_index = i
         end
     end
-    SDeMo.merge!(all_tree_twigs[worst_index])
+    _merge!(all_tree_twigs[worst_index])
     return tree
 end
 

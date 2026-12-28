@@ -149,11 +149,26 @@ function maxnodes!(dt::DecisionTree, n::Integer)
     return dt
 end
 
+"""
+    maxdepth!(dt::DecisionTree, n::Integer)
+
+Deprecated. Use `hyperparameters!(dt, :maxdepth, n)` instead.
+"""
+function maxdepth!(dt::DecisionTree, n::Integer)
+    @warn "DEPRECATED - use hyperparameters!(tree, :maxdepth, $(n))"
+    dt.maxdepth = Int(n)
+    return dt
+end
+
+"""
+    maxnodes!(sdm::SDM, n)
+
+Deprecated. Use `hyperparameters!(classifier(sdm), :maxnodes, n)` instead.
+"""
 function maxnodes!(sdm::SDM, n)
     @warn "DEPRECATED - use hyperparameters!(classifier(sdm), :maxnodes, $(n))"
     if sdm.classifier isa DecisionTree
         maxnodes!(sdm.classifier, n)
-        return sdm
     end
     return sdm
 end

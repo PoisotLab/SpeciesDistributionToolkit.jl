@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **added** the option to call `AbstractSDM` as functions
 - **improved** the performance of `Logistic`
 - **improved** the performance of `DecisionTree`
+- **improved** the performance of `NaiveBayes`
+- **removed** `Distributions` as a dependency
 
 ## `v1.11.1` - 2026-12-23
 

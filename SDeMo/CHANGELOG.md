@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `v1.12.0` - 2026-12-27
+
+- **improved** docstrings throughout
+- **changed** the `julia` compat entry to `1.10`
+- **improved** the performance of calibration functions
+- **added** the option to call `AbstractCalibration` as functions
+- **added** the option to call `AbstractSDM` as functions
+- **improved** the performance of `Logistic`
+- **improved** the performance of `DecisionTree`
+- **improved** the performance of `NaiveBayes`
+- **removed** `Distributions` as a dependency
+
 ## `v1.11.1` - 2026-12-23
 
 - **fixed** a bug in the information gain calculation (when using a pure leaf)

@@ -1,65 +1,125 @@
-Base.@kwdef struct PlattCalibration <: AbstractCalibration
-    A::Real = 0.0
-    B::Real = 0.0
+"""
+    PlattCalibration{T<:AbstractFloat} <: AbstractCalibration
+
+Stores the logistic scaling parameters `A` and `B` for Platt calibration.
+"""
+Base.@kwdef struct PlattCalibration{T <: AbstractFloat} <: AbstractCalibration
+    A::T = 0.0
+    B::T = 0.0
 end
+
+"""
+    (cal::PlattCalibration)(x::Real)
+
+Evaluates the Platt calibration logistic function at `x` without allocations.
+"""
+function (cal::PlattCalibration)(x::Real)
+    return 1.0 / (1.0 + exp(cal.A * x + cal.B))
+end
+
+"""
+    (cal::PlattCalibration)(x::AbstractVector{<:Real})
+
+Evaluates the Platt calibration logistic function element-wise on the vector
+`x` and returns a vector of calibrated values.
+"""
+function (cal::PlattCalibration)(x::AbstractVector{<:Real})
+    return cal.(x)
+end
+
+"""
+    correct(pl::PlattCalibration, y::Real)
+
+Applies the Platt calibration `pl` to the prediction value `y`. Kept for
+backwards compatibility with the non-callable interface.
+"""
+correct(pl::PlattCalibration, y::Real) = pl(y)
 
 _keywordsfor(::Type{PlattCalibration}) = [:maxiter, :tol]
 
 """
-    calibration(sdm::T; kwargs...)
+    _platt_objective(x, y, A, B, t₀, t₁)
 
-Returns a function for model calibration, using Platt scaling, optimized with
-the Newton method. The returned function can be applied to a model output.
+Computes the Platt scaling negative log-likelihood objective without allocations.
 """
-function calibrate(::Type{PlattCalibration}, x::Vector{<:Real}, y::Vector{Bool}; maxiter=1_000, tol=1e-5)
+function _platt_objective(
+        x::AbstractVector{<:Real},
+        y::AbstractVector{Bool},
+        A::Real,
+        B::Real,
+        t₀::Real,
+        t₁::Real,
+    )
+    fval = 0.0
+    @inbounds for i in eachindex(x, y)
+        ti = y[i] ? t₁ : t₀
+        fApB = x[i] * A + B
+        if fApB >= 0.0
+            fval += ti * fApB + log1p(exp(-fApB))
+        else
+            fval += (ti - 1.0) * fApB + log1p(exp(fApB))
+        end
+    end
+    return fval
+end
+
+"""
+    calibrate(::Type{PlattCalibration}, x::AbstractVector{<:Real}, y::AbstractVector{Bool}; maxiter=1_000, tol=1e-5)
+
+Returns a `PlattCalibration` object optimized with Newton's method for the
+predictions `x` and observations `y`.
+"""
+function calibrate(
+        ::Type{PlattCalibration},
+        x::AbstractVector{<:Real},
+        y::AbstractVector{Bool};
+        maxiter::Integer = 1_000,
+        tol::Real = 1.0e-5,
+    )
     n₀ = sum(y)
-    n₁ = length(y) - sum(y)
+    n₁ = length(y) - n₀
 
     # Newton method parameters
-    minstep = 1e-10
-    σ = 1e-12
+    minstep = 1.0e-10
+    σ = 1.0e-12
 
     # Updated targets with a correction for prevalence
     t₁ = (n₁ + 1.0) / (n₁ + 2.0)
-    t₀ = 1 / (n₀ + 2.0)
-    t = fill(t₀, length(y))
-    t[findall(y)] .= t₁
+    t₀ = 1.0 / (n₀ + 2.0)
 
     # Initial values for A and B
     A = 0.0
     B = log((n₀ + 1.0) / (n₁ + 1.0))
 
     # Initial update of f
-    fval = 0.0
-    for i in eachindex(t)
-        fApB = x[i] * A + B
-        if fApB >= 0.0
-            fval += t[i] * fApB + log(1 + exp(-fApB))
-        else
-            fval += (t[i] - 1) * fApB + log(1 + exp(fApB))
-        end
-    end
+    fval = _platt_objective(x, y, A, B, t₀, t₁)
 
     # Iteration
     for _ in Base.OneTo(maxiter)
         # Gradient, Hessian
         h11 = h22 = σ
         h21 = g1 = g2 = 0.0
-        for i in eachindex(y)
-            fApB = x[i] * A + B
-            if fApB >= 0
-                p = exp(-fApB) / (1.0 + exp(-fApB))
-                q = 1.0 / (1.0 + exp(-fApB))
+        @inbounds for i in eachindex(x, y)
+            xi = x[i]
+            ti = y[i] ? t₁ : t₀
+            fApB = xi * A + B
+            if fApB >= 0.0
+                e = exp(-fApB)
+                inv_e = 1.0 / (1.0 + e)
+                p = e * inv_e
+                q = inv_e
             else
-                p = 1.0 / (1.0 + exp(fApB))
-                q = exp(fApB) / (1.0 + exp(fApB))
+                e = exp(fApB)
+                inv_e = 1.0 / (1.0 + e)
+                p = inv_e
+                q = e * inv_e
             end
             d2 = p * q
-            h11 += x[i] * x[i] * d2
+            h11 += xi * xi * d2
             h22 += d2
-            h21 += x[i] * d2
-            d1 = t[i] - p
-            g1 += x[i] * d1
+            h21 += xi * d2
+            d1 = ti - p
+            g1 += xi * d1
             g2 += d1
         end
 
@@ -69,34 +129,22 @@ function calibrate(::Type{PlattCalibration}, x::Vector{<:Real}, y::Vector{Bool};
         end
 
         # Newton directions
-
         det = h11 * h22 - h21 * h21
         dA = -(h22 * g1 - h21 * g2) / det
         dB = -(-h21 * g1 + h11 * g2) / det
         gd = g1 * dA + g2 * dB
-        stepsize = 1
-        while (stepsize >= minstep)
+        stepsize = 1.0
+        while stepsize >= minstep
             newA = A + stepsize * dA
             newB = B + stepsize * dB
-            newf = 0.0
-            for i in eachindex(y)
-                fApB = x[i] * newA + newB
-                if (fApB >= 0)
-                    newf += t[i] * fApB + log(1 + exp(-fApB))
-                else
-                    newf += (t[i] - 1) * fApB + log(1 + exp(fApB))
-                end
-                if (newf < fval + 0.0001 * stepsize * gd)
-                    A = newA
-                    B = newB
-                    fval = newf
-                    break
-                else
-                    stepsize /= 2.0
-                end
-                if (stepsize < minstep)
-                    break
-                end
+            newf = _platt_objective(x, y, newA, newB, t₀, t₁)
+            if newf < fval + 0.0001 * stepsize * gd
+                A = newA
+                B = newB
+                fval = newf
+                break
+            else
+                stepsize /= 2.0
             end
         end
     end
@@ -104,4 +152,42 @@ function calibrate(::Type{PlattCalibration}, x::Vector{<:Real}, y::Vector{Bool};
     return PlattCalibration(A, B)
 end
 
-correct(pl::PlattCalibration, y) = 1.0 / (1.0 + exp(pl.A * y + pl.B))
+"""
+    PlattCalibration(A::Real, B::Real)
+
+Promotes `A` and `B` to a common floating-point type and constructs a
+`PlattCalibration` instance. Preserves compatibility with mixed or integer
+arguments.
+"""
+function PlattCalibration(A::Real, B::Real)
+    T = float(promote_type(typeof(A), typeof(B)))
+    return PlattCalibration{T}(T(A), T(B))
+end
+
+@testitem "We can do Platt calibration" begin
+    X, y, C = SDeMo.__demodata()
+    model = SDM(PCATransform, NaiveBayes, X, y)
+    train!(model)
+    C = calibrate(PlattCalibration, model)
+    @test typeof(C) <: PlattCalibration
+end
+
+@testitem "We can evaluate PlattCalibration using both callable and correct interfaces" begin
+    cal = PlattCalibration(A = -1.0, B = 0.0)
+    @test cal(0.0) ≈ 0.5
+    @test correct(cal, 0.0) ≈ 0.5
+    @test cal(2.0) ≈ 1.0 / (1.0 + exp(-2.0))
+    @test correct(cal, 2.0) ≈ 1.0 / (1.0 + exp(-2.0))
+end
+
+@testitem "We can evaluate PlattCalibration on a vector of real numbers" begin
+    cal = PlattCalibration(A = -1.0, B = 0.0)
+    inputs = [-1.0, 0.0, 1.0]
+    expected = [1.0 / (1.0 + exp(1.0)), 0.5, 1.0 / (1.0 + exp(-1.0))]
+    @test cal(inputs) ≈ expected
+end
+
+@testitem "We can evaluate PlattCalibration on mixed Real vector types" begin
+    cal = PlattCalibration(A = -1.0, B = 0.0)
+    @test cal([0, 1]) ≈ [0.5, 1.0 / (1.0 + exp(-1.0))]
+end

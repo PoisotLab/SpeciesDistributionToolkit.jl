@@ -20,10 +20,12 @@ function bootstrap(y, X; n = 50)
 end
 
 """
-    bootstrap(sdm::SDM; kwargs...)
+    bootstrap(model::SDM; kwargs...)
+
+Generate a series of boostrapped samples based on a model.
 """
-function bootstrap(sdm::SDM; kwargs...)
-    return bootstrap(labels(sdm), features(sdm); kwargs...)
+function bootstrap(model::SDM; kwargs...)
+    return bootstrap(labels(model), features(model); kwargs...)
 end
 
 """
@@ -52,6 +54,11 @@ information.
 """
 isgeoreferenced(bagged::Bagging) = isgeoreferenced(bagged.model)
 
+"""
+    istrained(bagged::Bagging)
+
+Returns `true` if all the models in a bagged ensemble are trained.
+"""
 istrained(bagged::Bagging) = all(istrained.(bagged.models))
 
 
@@ -121,8 +128,8 @@ function outofbag(ensemble::Bagging; kwargs...)
             push!(done_instances, instance)
             pred = [
                 predict(ensemble.models[i], ensemble.model.X[:, instance]; kwargs...)
-                for
-                i in valid_models
+                    for
+                    i in valid_models
             ]
             push!(outcomes, majority(pred))
         end
@@ -131,9 +138,23 @@ function outofbag(ensemble::Bagging; kwargs...)
     return ConfusionMatrix(outcomes, ensemble.model.y[done_instances])
 end
 
+"""
+    bagfeatures!(ensemble::Bagging)
+
+Bag the features of a bagged ensemble model, where each component model will by
+default receive the ceiled square root of the total number of variables
+accessible to the model.
+"""
 bagfeatures!(ensemble::Bagging) =
     bagfeatures!(ensemble, ceil(Int64, sqrt(length(variables(ensemble)))))
 
+"""
+    bagfeatures!(ensemble::Bagging, n::Integer)
+
+Bag the features of a bagged ensemble model by ensuring that each model recives
+exactly `n` features, drawn without replacement from the set of available
+features.
+"""
 function bagfeatures!(ensemble::Bagging, n::Integer)
     for model in ensemble.models
         sampled_variables = StatsBase.sample(variables(model), n; replace = false)
@@ -169,6 +190,11 @@ end
     end
 end
 
+"""
+    majority(pred::Vector{Bool})
+
+Returns the most common class in a list of binary predictions.
+"""
 majority(pred::Vector{Bool}) = sum(pred) > length(pred) // 2
 majority(pred::BitVector) = sum(pred) > length(pred) // 2
 export majority

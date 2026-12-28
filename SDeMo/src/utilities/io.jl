@@ -23,7 +23,7 @@ function __fromsymbol(s)
         return MultivariateTransform{Whitening}
     s == :NaiveBayes && return NaiveBayes
     s == :DecisionTree && return DecisionTree
-    s == :BioClim && return BioClim
+    s == :BIOCLIM && return BIOCLIM
     s == :Logistic && return Logistic
 end
 
@@ -152,7 +152,7 @@ end
     hyperparameters!(classifier(sdm), :epochs, 100)
     hyperparameters!(classifier(sdm), :interactions, :self)
     hyperparameters!(classifier(sdm), :η, 1e-5)
-    hyperparameters!(classifier(sdm), :verbose, false)
+    hyperparameters!(classifier(sdm), :patience, 25)
     train!(sdm)
     tf = tempname()
     writesdm(tf, sdm)

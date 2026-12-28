@@ -1,10 +1,9 @@
 name = "SDeMo"
 uuid = "3e5feb82-bcca-434d-9cd5-c11731a21467"
-version = "1.11.1"
+version = "1.12.0"
 authors = ["Timothée Poisot <timothee.poisot@umontreal.ca>"]
 
 [deps]
-Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Maxnet = "81f79f80-22f2-4e41-ab86-00c11cf0f26f"
@@ -24,7 +23,6 @@ Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
 MakieSDMExtension = "Makie"
 
 [compat]
-Distributions = "0.25"
 JSON = "0.21, 1"
 LinearAlgebra = "1"
 Makie = "0.21 - 0.24"
@@ -37,4 +35,4 @@ StatsAPI = "1.7"
 StatsBase = "0.34"
 Tables = "1.12"
 TestItems = "1.0"
-julia = "1.8"
+julia = "1.10"

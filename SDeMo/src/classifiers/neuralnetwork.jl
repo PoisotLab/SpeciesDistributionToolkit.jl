@@ -53,7 +53,6 @@ layer, so that each dropped unit has a 0, and each non-dropped unit has 1 / (1 -
 dropout). This is updated at every forward pass for a minibatch under
 evaluation.
 
-
 `dZs::Vector{Matrix{Float64}}` is the pre-activation error gradients, and
 `dAs::Vector{Matrix{Float64}}` is the post-activation error gradients.
 
@@ -83,8 +82,7 @@ struct TrainingWorkspace
     eval_buf_b::Matrix{Float64}
 end
 
-# Activation functions for the neural network -- these include clamping when required
-sigmoid(z) = 1.0 / (1.0 + exp(-clamp(z, -500.0, 500.0)))
+# Activation functions for the neural network (sigmoid is defined in common.jl)
 relu(z) = max(0.0, z)
 leaky_relu(z) = z > 0.0 ? z : 0.01 * z
 swish(z) = z * sigmoid(z)
@@ -152,6 +150,11 @@ Base.@kwdef mutable struct NeuralNetwork <: Classifier
     layers::Vector{DenseLayer} = DenseLayer[]
 end
 
+"""
+    hyperparameters(::Type{NeuralNetwork})
+
+Return the tuple of tunable hyperparameter field names for `NeuralNetwork`.
+"""
 hyperparameters(::Type{NeuralNetwork}) = (
     :hidden_layers,
     :activation,
@@ -169,6 +172,11 @@ hyperparameters(::Type{NeuralNetwork}) = (
     :record,
 )
 
+"""
+    Base.zero(::Type{NeuralNetwork})
+
+Return the default classification threshold value for `NeuralNetwork`.
+"""
 Base.zero(::Type{NeuralNetwork}) = 0.5
 
 """
@@ -186,41 +194,6 @@ function _validate_nn_config(nn::NeuralNetwork, y::Vector{Bool}, X::AbstractMatr
     @assert nn.min_delta >= 0.0 "min_delta must be non-negative."
     @assert length(y) == size(X, 2) "Number of labels must match columns of X."
     return nothing
-end
-
-"""
-    _fit_standardizer!(nn::NeuralNetwork, X::AbstractMatrix, train_idx::AbstractVector{Int})
-
-This is a SAFE estimate of the mean and standard deviation of each feature, in
-order to have them with mean 0 and unit variance on the TRAINING data. This
-allows using NeuralNetwork with any data transform, and essentially works on a
-dimensionless dataset.
-"""
-function _fit_standardizer!(
-    nn::NeuralNetwork,
-    X::AbstractMatrix,
-    train_idx::AbstractVector{Int},
-)
-    input_dim, n_samples = size(X)
-    resize!(nn.μ, input_dim)
-    resize!(nn.σ, input_dim)
-
-    X_std = Matrix{Float64}(undef, input_dim, n_samples)
-    @inbounds for i in 1:input_dim
-        x_tr = @view X[i, train_idx]
-        μ = Float64(mean(x_tr))
-        σ = Float64(std(x_tr))
-        σ_safe = (isnan(σ) || σ <= 1e-12) ? 1.0 : σ
-
-        nn.μ[i] = μ
-        nn.σ[i] = σ_safe
-
-        inv_σ = 1.0 / σ_safe
-        for j in 1:n_samples
-            X_std[i, j] = (Float64(X[i, j]) - μ) * inv_σ
-        end
-    end
-    return X_std
 end
 
 """
@@ -309,9 +282,9 @@ function _init_workspace(
     end
 
     Zs = [zeros(Float64, size(l.W, 1), batch_size) for l in nn.layers]
-    masks = [zeros(Float64, size(nn.layers[l].W, 1), batch_size) for l in 1:max(0, L-1)]
+    masks = [zeros(Float64, size(l.W, 1), batch_size) for l in 1:max(0, L-1)]
     dZs = [zeros(Float64, size(l.W, 1), batch_size) for l in nn.layers]
-    dAs = [zeros(Float64, size(nn.layers[l].W, 2), batch_size) for l in 2:L]
+    dAs = [zeros(Float64, size(l.W, 2), batch_size) for l in 2:L]
     dWs = [zeros(Float64, size(l.W)) for l in nn.layers]
     dbs = [zeros(Float64, size(l.b)) for l in nn.layers]
     Y_batch = zeros(Float64, 1, batch_size)
@@ -454,8 +427,8 @@ function _clip_gradients!(ws::TrainingWorkspace, clip_norm::Float64)
     if total_norm > clip_norm
         scale = clip_norm / total_norm
         for l in eachindex(ws.dWs)
-            ws.dWs[l] .= scale
-            ws.dbs[l] .= scale
+            ws.dWs[l] .*= scale
+            ws.dbs[l] .*= scale
         end
     end
     return nothing
@@ -501,6 +474,7 @@ function _update_layer!(
     end
     return nothing
 end
+
 """
     _backward_and_update!(ws::TrainingWorkspace, nn::NeuralNetwork, state::OptimizerState, m::Int, step::Int)
 
@@ -550,8 +524,9 @@ function _backward_and_update!(
     end
     return nothing
 end
+
 """
-    train!(nn::NeuralNetwork, y::Vector{Bool}, X::Matrix{T}; rng=Random.default_rng(), kwargs...)
+    SDeMo.train!(nn::NeuralNetwork, y::Vector{Bool}, X::Matrix{T}; rng=Random.default_rng(), kwargs...)
 
 Standardize input features to mean 0 and variance 1, initialize the first layer of `nn.layers` as `size(X, 1)`
 features, and train on binary labels `y` with optional validation-based early stopping
@@ -571,7 +546,7 @@ function SDeMo.train!(
         sizehint!(nn.history.training, nn.epochs)
     end
     input_dim, n_train = size(X)
-    X_tr = _fit_standardizer!(nn, X, 1:n_train)
+    X_tr = _fit_standardizer!(nn.μ, nn.σ, X, 1:n_train)
     Y_tr = reshape(Float64.(y), 1, n_train)
     Xt = get(kwargs, :Xt, nothing)
     yt = get(kwargs, :yt, nothing)
@@ -580,7 +555,7 @@ function SDeMo.train!(
     if nn.record && has_val
         sizehint!(nn.history.validation, nn.epochs)
     end
-    X_val = has_val ? (Float64.(Xt) .- nn.μ) ./ nn.σ : Matrix{Float64}(undef, input_dim, 0)
+    X_val = has_val ? _standardize(nn.μ, nn.σ, Xt) : Matrix{Float64}(undef, input_dim, 0)
     Y_val = has_val ? reshape(Float64.(yt), 1, n_val) : Matrix{Float64}(undef, 1, 0)
     _init_layers!(nn, input_dim, rng)
     state = _init_optimizer_state(nn)
@@ -653,7 +628,7 @@ predicted presence probabilities for all columns. This is the batch method.
 function StatsAPI.predict(nn::NeuralNetwork, X::Matrix{T}) where {T<:Number}
     @assert !isempty(nn.layers) "Network has not been trained yet. Call train! first."
     @assert size(X, 1) == length(nn.μ) "Input feature count does not match trained network."
-    A = (Float64.(X) .- nn.μ) ./ nn.σ
+    A = _standardize(nn.μ, nn.σ, X)
     Z_buf = Matrix{Float64}(undef, 0, 0)
     for layer in nn.layers
         out_dim = size(layer.W, 1)

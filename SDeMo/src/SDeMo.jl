@@ -56,10 +56,6 @@ export NaiveBayes
 include("classifiers/bioclim.jl")
 export BIOCLIM
 
-# Logistic
-include("classifiers/logistic.jl")
-export Logistic
-
 # Decision tree
 include("classifiers/decisiontree.jl")
 export DecisionTree
@@ -67,6 +63,14 @@ export DecisionTree
 # Maxent
 include("classifiers/maxent.jl")
 export Maxent
+
+# Logistic
+include("classifiers/shared-gradient-descent.jl")
+export Logistic
+
+# Logistic
+include("classifiers/logistic.jl")
+export Logistic
 
 # Neural network
 include("classifiers/neuralnetwork.jl")

@@ -224,35 +224,46 @@ function twigs(dt::DecisionTree)
     return twig_nodes
 end
 
-function _information_gain(dn::SDeMo.DecisionNode, X, y)
+"""
+    _information_gain(dn::DecisionNode, X::AbstractMatrix, y::AbstractVector{Bool}) -> Float64
 
-    # What is in the pool?
-    pool = SDeMo._pool(dn, X)
+Compute the information gain of the split at `dn` over its active sample pool.
+"""
+function _information_gain(dn::DecisionNode, X::AbstractMatrix, y::AbstractVector{Bool})
+    pool = _pool(dn, X)
+    n_pool = count(pool)
+    if n_pool == 0
+        return 0.0
+    end
 
-    # Now we create an empty array with as many items as are in the pool
-    yt = zeros(Bool, sum(pool))
-    leftpos, rightpos = 0, 0
+    n_left = 0
+    s_left = 0
+    s_total = 0
+    var = dn.variable
+    val = dn.value
 
-    # And we loop, putting the left and right values at the left and right of
-    # the vector
-    for i in eachindex(pool)
+    @inbounds for i in eachindex(pool)
         if pool[i]
-            if X[dn.variable, i] < dn.value
-                leftpos += 1
-                yt[leftpos] = y[i]
-            else
-                yt[end-rightpos] = y[i]
-                rightpos += 1
+            yi = y[i]
+            s_total += yi
+            if X[var, i] < val
+                n_left += 1
+                s_left += yi
             end
         end
     end
 
-    yl, yr = yt[1:leftpos], yt[(leftpos+1):end]
+    n_right = n_pool - n_left
+    if n_left == 0 || n_right == 0
+        return 0.0
+    end
 
-    e = SDeMo._entropy(yt)
-    el = SDeMo._entropy(yl)
-    er = SDeMo._entropy(yr)
-    return e - (length(yl) / length(yt)) * el - (length(yr) / length(yt)) * er
+    s_right = s_total - s_left
+    e_total = _entropy(s_total / n_pool)
+    e_left = _entropy(s_left / n_left)
+    e_right = _entropy(s_right / n_right)
+
+    return e_total - (n_left / n_pool) * e_left - (n_right / n_pool) * e_right
 end
 
 """

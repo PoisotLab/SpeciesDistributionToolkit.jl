@@ -1,21 +1,35 @@
-function _get_file_from_zip(layer_file, zip_file, dir)
-    # Extract only the layername
-    zip_archive = ZipArchives.ZipReader(read(joinpath(dir, zip_file)))
-    for file_in_zip in ZipArchives.zip_names(zip_archive)
-        if layer_file == file_in_zip
+"""
+    _get_file_from_zip(layer_file, zip_file, dir)
 
-            # If the zip file had nested folders, we need to make sure the paths exist
-            ispath(dirname(joinpath(dir, file_in_zip))) ||
-                mkpath(dirname(joinpath(dir, file_in_zip)))
+Extract `layer_file` from `zip_file` inside `dir` and return `layer_file`.
 
-            # Write
-            out = open(joinpath(dir, layer_file), "w")
-            write(out, ZipArchives.zip_readentry(zip_archive, file_in_zip, String))
-            close(out)
+If the target file already exists in `dir`, extraction is skipped and
+`layer_file` is returned immediately.
+"""
+function _get_file_from_zip(layer_file::AbstractString, zip_file::AbstractString, dir::AbstractString)
+    # Skip extraction if the target file is already present on disk
+    target_path = joinpath(dir, layer_file)
+    isfile(target_path) && return layer_file
+
+    # Read the archive into memory and open a zip reader
+    zip_path = joinpath(dir, zip_file)
+    zip_archive = ZipArchives.ZipReader(read(zip_path))
+
+    # Extract only the requested entry if it exists in the archive
+    if layer_file in ZipArchives.zip_names(zip_archive)
+        # Ensure nested destination directories exist before writing
+        parent_dir = dirname(target_path)
+        isdir(parent_dir) || mkpath(parent_dir)
+
+        # Write raw bytes to avoid encoding issues on binary files
+        open(target_path, "w") do out
+            write(out, ZipArchives.zip_readentry(zip_archive, layer_file, Vector{UInt8}))
         end
     end
+
     return layer_file
 end
+
 
 function _drop_package_name_from_path(path)
     # Module name with a dot

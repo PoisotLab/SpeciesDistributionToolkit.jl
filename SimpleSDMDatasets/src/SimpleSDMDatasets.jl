@@ -5,6 +5,7 @@ using Dates
 import ZipArchives
 using Markdown
 using TestItems
+using FileWatching: Pidfile
 
 # Set the potential paths for downloads
 const _data_storage_folders = first([

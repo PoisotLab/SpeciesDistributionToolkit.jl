@@ -167,3 +167,33 @@ end
         "Richness_10km_AMPHIBIANS_dec2017_EckertIV_Anura.tif",
     )
 end
+
+@testitem "We can get BiodiversityMapping MammalRichness data" begin
+    data = RasterData(BiodiversityMapping, MammalRichness)
+    for layer in layers(data)
+        out = downloader(data; layer)
+        @test isfile(first(out))
+        @test out[2] == SimpleSDMDatasets.filetype(data)
+        @test contains(out[1], ".tif")
+    end
+end
+
+@testitem "We can get BiodiversityMapping AmphibianRichness data" begin
+    data = RasterData(BiodiversityMapping, AmphibianRichness)
+    for layer in layers(data)
+        out = downloader(data; layer)
+        @test isfile(first(out))
+        @test out[2] == SimpleSDMDatasets.filetype(data)
+        @test contains(out[1], ".tif")
+    end
+end
+
+@testitem "We can get BiodiversityMapping BirdRichness data" begin
+    data = RasterData(BiodiversityMapping, BirdRichness)
+    for layer in layers(data)
+        out = downloader(data; layer)
+        @test isfile(first(out))
+        @test out[2] == SimpleSDMDatasets.filetype(data)
+        @test contains(out[1], ".tif")
+    end
+end

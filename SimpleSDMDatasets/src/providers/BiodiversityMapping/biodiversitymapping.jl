@@ -70,17 +70,17 @@ end
     @test contains(out[1], ".tif")
 end
 
-@testitem "BiodiversityMapping provides the expected layers" begin
+@testitem "A BiodiversityMapping provides the expected layers" begin
     @test SimpleSDMDatasets.provides(BiodiversityMapping, MammalRichness)
     @test SimpleSDMDatasets.provides(BiodiversityMapping, AmphibianRichness)
     @test SimpleSDMDatasets.provides(BiodiversityMapping, BirdRichness)
 end
 
-@testitem "BiodiversityMapping has a valid url" begin
+@testitem "A BiodiversityMapping has a valid url" begin
     @test SimpleSDMDatasets.url(BiodiversityMapping) == "https://biodiversitymapping.org/"
 end
 
-@testitem "BiodiversityMapping has a Markdown blurb" begin
+@testitem "A BiodiversityMapping has a Markdown blurb" begin
     desc = SimpleSDMDatasets.blurb(BiodiversityMapping)
     @test desc isa Markdown.MD
     @test contains(string(desc), "Jenkins, C.N.")

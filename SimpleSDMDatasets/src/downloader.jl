@@ -46,24 +46,27 @@ function _get_file_from_zip(
 
     # Acquire a process-level lock specific to the target file
     lock_path = target_path * ".lock"
+
+    # Create the parent directory if the lock file is in a nested folder
+    if !ispath(dirname(lock_path))
+        mkpath(dirname(lock_path))
+    end
+
     Pidfile.mkpidlock(lock_path) do
         # Re-check after acquiring the lock in case another process extracted it
         isfile(target_path) && return layer_file
 
-        # Open the archive file handle safely; the do block closes it on exit
+        # Read the archive bytes into memory (read closes the file immediately)
         zip_path = joinpath(dir, zip_file)
-        open(zip_path, "r") do io
-            zip_archive = ZipArchives.ZipReader(io)
+        zip_archive = ZipArchives.ZipReader(read(zip_path))
 
-            # Extract only the requested entry if it exists in the archive
-            if layer_file in ZipArchives.zip_names(zip_archive)
-                _atomic_write(target_path) do tmp_path
-                    # Write raw bytes to avoid encoding issues on binary files
+        # Extract only the requested entry if it exists in the archive
+        if layer_file in ZipArchives.zip_names(zip_archive)
+            _atomic_write(target_path) do tmp_path
+                # Stream the entry directly to disk to avoid allocating it in memory
+                ZipArchives.zip_openentry(zip_archive, layer_file) do entry_io
                     open(tmp_path, "w") do out
-                        write(
-                            out,
-                            ZipArchives.zip_readentry(zip_archive, layer_file, Vector{UInt8}),
-                        )
+                        write(out, entry_io)
                     end
                 end
             end
@@ -72,6 +75,7 @@ function _get_file_from_zip(
 
     return layer_file
 end
+
 
 """
     _generic_downloader(url, fnm, dir, layer_file, zip, ft, bn, cr)

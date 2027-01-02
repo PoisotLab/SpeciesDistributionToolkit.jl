@@ -1,5 +1,5 @@
-bdmap = [MammalRichness, AmphibianRichness, BirdRichness]
-BiodivMap = Union{bdmap...}
+const bdmap = [MammalRichness, AmphibianRichness, BirdRichness]
+const BiodivMap = Union{bdmap...}
 
 provides(::Type{BiodiversityMapping}, ::Type{T}) where {T <: BiodivMap} = true
 

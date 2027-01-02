@@ -211,7 +211,7 @@ SimpleSDMLayers.mask(
 
     # Get the temperature
     bbox = (left = -130.1523, right = -115.8625, bottom = 32.2675, top = 57.03458)
-    L = SDMLayer(RasterData(CHELSA1, AverageTemperature); bbox...)
+    L = SDMLayer(RasterData(CHELSA2, AverageTemperature); bbox...)
 
     # Mask
     mask(L, northpac)
@@ -259,7 +259,7 @@ SimpleSDMLayers.mask(
 
 @testitem "We can mask with a polygon (multi-threaded)" begin
     POL = getpolygon(PolygonData(OpenStreetMap, Places); place = "Switzerland")
-    L = SDMLayer(RasterData(CHELSA1, MinimumTemperature), POL)
+    L = SDMLayer(RasterData(CHELSA2, MinimumTemperature), POL)
     Lc = count(L)
     mask!(L, POL)
     @test typeof(L) <: SDMLayer

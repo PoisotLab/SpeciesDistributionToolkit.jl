@@ -22,7 +22,7 @@ downloadtype(::RasterData{BiodiversityMapping, T}) where {T <: BiodivMap} = _zip
 destination(::RasterData{BiodiversityMapping, T}; kwargs...) where {T <: BiodivMap} =
     joinpath(SimpleSDMDatasets._LAYER_PATH, string(BiodiversityMapping))
 
-layers(::RasterData{BiodiversityMapping, MammalRichness}) = [
+layers(::RasterData{BiodiversityMapping, MammalRichness}) = (
     "Mammals",
     "Carnivora",
     "Cetartiodactyla",
@@ -31,11 +31,10 @@ layers(::RasterData{BiodiversityMapping, MammalRichness}) = [
     "Marsupialia",
     "Primates",
     "Rodentia",
-]
-layers(::RasterData{BiodiversityMapping, AmphibianRichness}) =
-    ["Amphibians", "Anura", "Caudata", "Gymnophiona"]
-layers(::RasterData{BiodiversityMapping, BirdRichness}) =
-    ["Birds", "Passeriformes", "Psittaciformes", "Trochilidae"]
+)
+
+layers(::RasterData{BiodiversityMapping, AmphibianRichness}) = ("Amphibians", "Anura", "Caudata", "Gymnophiona")
+layers(::RasterData{BiodiversityMapping, BirdRichness}) = ("Birds", "Passeriformes", "Psittaciformes", "Trochilidae")
 
 function layerdescriptions(::RasterData{BiodiversityMapping, T}) where {T <: BiodivMap}
     layername = layers(RasterData(BiodiversityMapping, T))

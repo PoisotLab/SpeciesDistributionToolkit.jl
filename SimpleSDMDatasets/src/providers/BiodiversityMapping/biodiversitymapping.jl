@@ -41,6 +41,13 @@ function layerdescriptions(::RasterData{BiodiversityMapping, T}) where {T <: Bio
     return Dict(l => l for l in layername)
 end
 
+function source(data::RasterData{BiodiversityMapping, T}; kwargs...) where {T <: BiodivMap}
+    url = "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
+    filename = "BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
+    outdir = destination(data)
+    return (; url, filename, outdir)
+end
+
 function layername(::RasterData{BiodiversityMapping, BirdRichness}; layer::String = "Birds")
     layer = layer == "Birds" ? "breeding_no_seabirds" : layer
     root = "BiodiversityMapping_TIFFs_2019_03d14/Birds"
@@ -82,7 +89,7 @@ end
 
 @testitem "A BiodiversityMapping has a Markdown blurb" begin
     desc = SimpleSDMDatasets.blurb(BiodiversityMapping)
-    @test desc isa Markdown.MD
+    @test desc isa SimpleSDMDatasets.Markdown.MD
     @test contains(string(desc), "Jenkins, C.N.")
 end
 
@@ -118,6 +125,7 @@ end
 @testitem "We can get the source metadata for BiodiversityMapping" begin
     data = RasterData(BiodiversityMapping, MammalRichness)
     src = SimpleSDMDatasets.source(data)
+    @info src
     @test src.url ==
         "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
     @test src.filename == "BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
@@ -138,11 +146,11 @@ end
 
 @testitem "We can resolve the layername for MammalRichness" begin
     data = RasterData(BiodiversityMapping, MammalRichness)
-    @test layername(data) == joinpath(
+    @test SimpleSDMDatasets.layername(data) == joinpath(
         "BiodiversityMapping_TIFFs_2019_03d14/Mammals",
         "Richness_10km_MAMMALS_mar2018_EckertIV.tif",
     )
-    @test layername(data; layer = "Carnivora") == joinpath(
+    @test SimpleSDMDatasets.layername(data; layer = "Carnivora") == joinpath(
         "BiodiversityMapping_TIFFs_2019_03d14/Mammals",
         "Richness_10km_MAMMALS_mar2018_EckertIV_Carnivora.tif",
     )
@@ -150,11 +158,11 @@ end
 
 @testitem "We can resolve the layername for AmphibianRichness" begin
     data = RasterData(BiodiversityMapping, AmphibianRichness)
-    @test layername(data) == joinpath(
+    @test SimpleSDMDatasets.layername(data) == joinpath(
         "BiodiversityMapping_TIFFs_2019_03d14/Amphibians",
         "Richness_10km_AMPHIBIANS_dec2017_EckertIV.tif",
     )
-    @test layername(data; layer = "Anura") == joinpath(
+    @test SimpleSDMDatasets.layername(data; layer = "Anura") == joinpath(
         "BiodiversityMapping_TIFFs_2019_03d14/Amphibians",
         "Richness_10km_AMPHIBIANS_dec2017_EckertIV_Anura.tif",
     )

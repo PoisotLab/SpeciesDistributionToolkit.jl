@@ -137,7 +137,7 @@ end
     out = SimpleSDMDatasets.downloader(
         data,
         future;
-        month = Month(4),
+        month = SimpleSDMDatasets.Dates.Month(4),
         timespan = first(SimpleSDMDatasets.timespans(data, future)),
     )
     @test isfile(first(out))

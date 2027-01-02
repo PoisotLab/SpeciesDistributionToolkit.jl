@@ -140,25 +140,25 @@ end
     end
 
     begin
-        out = downloader(RasterData(CHELSA1, AverageTemperature); month = Month(6))
+        out = downloader(RasterData(CHELSA1, AverageTemperature); month = SimpleSDMDatasets.Dates.Month(6))
         @test isfile(first(out))
         @test out[2] == SimpleSDMDatasets.filetype(RasterData(CHELSA1, AverageTemperature))
     end
 
     begin
-        out = downloader(RasterData(CHELSA1, MinimumTemperature); month = Month(12))
+        out = downloader(RasterData(CHELSA1, MinimumTemperature); month = SimpleSDMDatasets.Dates.Month(12))
         @test isfile(first(out))
         @test out[2] == SimpleSDMDatasets.filetype(RasterData(CHELSA1, MinimumTemperature))
     end
 
     begin
-        out = downloader(RasterData(CHELSA1, MaximumTemperature); month = Month(1))
+        out = downloader(RasterData(CHELSA1, MaximumTemperature); month = SimpleSDMDatasets.Dates.Month(1))
         @test isfile(first(out))
         @test out[2] == SimpleSDMDatasets.filetype(RasterData(CHELSA1, MaximumTemperature))
     end
 
     begin
-        out = downloader(RasterData(CHELSA1, Precipitation); month = Month(10))
+        out = downloader(RasterData(CHELSA1, Precipitation); month = SimpleSDMDatasets.Dates.Month(10))
         @test isfile(first(out))
         @test out[2] == SimpleSDMDatasets.filetype(RasterData(CHELSA1, Precipitation))
     end

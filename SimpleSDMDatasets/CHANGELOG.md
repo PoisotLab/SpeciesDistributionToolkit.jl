@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **updated** julia compat to `1.10`
 - **added** file locking to handle multiple processes dealing with the same file at once
 - **added** `skipci` to `CHELSA1` tests (soft-deprecation)
+- **added** tests for the `BiodiversityDataMapping` provider
 
 ## `v1.0.6`
 

@@ -63,7 +63,7 @@ function layername(::RasterData{BiodiversityMapping, AmphibianRichness}; layer::
 end
 
 @testitem "We can get BiodiversityMapping data" begin
-    out = downloader(RasterData(BiodiversityMapping, AmphibianRichness))
+    out = SimpleSDMDatasets.downloader(RasterData(BiodiversityMapping, AmphibianRichness))
     @test isfile(first(out))
     @test out[2] ==
         SimpleSDMDatasets.filetype(RasterData(BiodiversityMapping, AmphibianRichness))
@@ -71,66 +71,66 @@ end
 end
 
 @testitem "BiodiversityMapping provides the expected layers" begin
-    @test provides(BiodiversityMapping, MammalRichness)
-    @test provides(BiodiversityMapping, AmphibianRichness)
-    @test provides(BiodiversityMapping, BirdRichness)
+    @test SimpleSDMDatasets.provides(BiodiversityMapping, MammalRichness)
+    @test SimpleSDMDatasets.provides(BiodiversityMapping, AmphibianRichness)
+    @test SimpleSDMDatasets.provides(BiodiversityMapping, BirdRichness)
 end
 
 @testitem "BiodiversityMapping has a valid url" begin
-    @test url(BiodiversityMapping) == "https://biodiversitymapping.org/"
+    @test SimpleSDMDatasets.url(BiodiversityMapping) == "https://biodiversitymapping.org/"
 end
 
 @testitem "BiodiversityMapping has a Markdown blurb" begin
-    desc = blurb(BiodiversityMapping)
+    desc = SimpleSDMDatasets.blurb(BiodiversityMapping)
     @test desc isa Markdown.MD
     @test contains(string(desc), "Jenkins, C.N.")
 end
 
 @testitem "A BiodiversityMapping dataset has a zip downloadtype" begin
     for T in (MammalRichness, AmphibianRichness, BirdRichness)
-        @test downloadtype(RasterData(BiodiversityMapping, T)) == SimpleSDMDatasets._zip
+        @test SimpleSDMDatasets.downloadtype(RasterData(BiodiversityMapping, T)) == SimpleSDMDatasets._zip
     end
 end
 
 @testitem "We can get the destination path for BiodiversityMapping" begin
     expected = joinpath(SimpleSDMDatasets._LAYER_PATH, string(BiodiversityMapping))
     for T in (MammalRichness, AmphibianRichness, BirdRichness)
-        @test destination(RasterData(BiodiversityMapping, T)) == expected
+        @test SimpleSDMDatasets.destination(RasterData(BiodiversityMapping, T)) == expected
     end
 end
 
 @testitem "We can list the layers for each BiodiversityMapping dataset" begin
-    @test "Mammals" in layers(RasterData(BiodiversityMapping, MammalRichness))
-    @test "Amphibians" in layers(RasterData(BiodiversityMapping, AmphibianRichness))
-    @test "Birds" in layers(RasterData(BiodiversityMapping, BirdRichness))
+    @test "Mammals" in SimpleSDMDatasets.layers(RasterData(BiodiversityMapping, MammalRichness))
+    @test "Amphibians" in SimpleSDMDatasets.layers(RasterData(BiodiversityMapping, AmphibianRichness))
+    @test "Birds" in SimpleSDMDatasets.layers(RasterData(BiodiversityMapping, BirdRichness))
 end
 
 @testitem "We can get layer descriptions for BiodiversityMapping" begin
     for T in (MammalRichness, AmphibianRichness, BirdRichness)
         data = RasterData(BiodiversityMapping, T)
-        desc = layerdescriptions(data)
+        desc = SimpleSDMDatasets.layerdescriptions(data)
         @test desc isa Dict
-        @test Set(keys(desc)) == Set(layers(data))
+        @test Set(keys(desc)) == Set(SimpleSDMDatasets.layers(data))
         @test all(k == v for (k, v) in desc)
     end
 end
 
 @testitem "We can get the source metadata for BiodiversityMapping" begin
     data = RasterData(BiodiversityMapping, MammalRichness)
-    src = source(data)
+    src = SimpleSDMDatasets.source(data)
     @test src.url ==
         "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
     @test src.filename == "BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
-    @test src.outdir == destination(data)
+    @test src.outdir == SimpleSDMDatasets.destination(data)
 end
 
 @testitem "We can resolve the layername for BirdRichness" begin
     data = RasterData(BiodiversityMapping, BirdRichness)
-    @test layername(data) == joinpath(
+    @test SimpleSDMDatasets.layername(data) == joinpath(
         "BiodiversityMapping_TIFFs_2019_03d14/Birds",
         "Richness_10km_Birds_v7_EckertIV_breeding_no_seabirds.tif",
     )
-    @test layername(data; layer = "Passeriformes") == joinpath(
+    @test SimpleSDMDatasets.layername(data; layer = "Passeriformes") == joinpath(
         "BiodiversityMapping_TIFFs_2019_03d14/Birds",
         "Richness_10km_Birds_v7_EckertIV_Passeriformes.tif",
     )

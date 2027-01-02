@@ -126,7 +126,7 @@ end
 
 @testitem "We can download a future CHELSA1 BioClim dataset" tags = [:skipci] begin
     data, future = RasterData(CHELSA1, BioClim), Projection(RCP26, CESM1_CAM5)
-    out = downloader(data, future; layer = "BIO12")
+    out = SimpleSDMDatasets.downloader(data, future; layer = "BIO12")
     @test isfile(first(out))
     @test out[2] == SimpleSDMDatasets.filetype(data, future)
 end
@@ -134,7 +134,7 @@ end
 @testitem "We can download a future CHELSA1 temperature dataset" tags = [:skipci] begin
     data, future =
         RasterData(CHELSA1, AverageTemperature), Projection(RCP45, CESM1_CAM5)
-    out = downloader(
+    out = SimpleSDMDatasets.downloader(
         data,
         future;
         month = Month(4),

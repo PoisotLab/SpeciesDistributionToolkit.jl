@@ -58,11 +58,11 @@ timespans(
 ]
 
 function source(
-    data::RasterData{CHELSA1, T},
-    future::Projection{S, M};
-    layer = first(SimpleSDMDatasets.layers(data, future)),
-    timespan = first(SimpleSDMDatasets.timespans(data, future)),
-) where {T <: BioClim, S <: CHELSA1Scenario, M <: CHELSA1Model}
+        data::RasterData{CHELSA1, T},
+        future::Projection{S, M};
+        layer = first(SimpleSDMDatasets.layers(data, future)),
+        timespan = first(SimpleSDMDatasets.timespans(data, future)),
+    ) where {T <: BioClim, S <: CHELSA1Scenario, M <: CHELSA1Model}
     var_code = (layer isa Integer) ? layer : findfirst(isequal(layer), layers(data))
     year_sep = string(timespan.first.value) * "-" * string(timespan.second.value)
     root = "https://os.zhdk.cloud.switch.ch/chelsav1/cmip5/$(year_sep)/bio/"
@@ -75,11 +75,11 @@ function source(
 end
 
 function source(
-    data::RasterData{CHELSA1, T},
-    future::Projection{S, M};
-    month = first(SimpleSDMDatasets.months(data, future)),
-    timespan = first(SimpleSDMDatasets.timespans(data, future)),
-) where {T <: CHELSA1ProjectedDataset, S <: CHELSA1Scenario, M <: CHELSA1Model}
+        data::RasterData{CHELSA1, T},
+        future::Projection{S, M};
+        month = first(SimpleSDMDatasets.months(data, future)),
+        timespan = first(SimpleSDMDatasets.timespans(data, future)),
+    ) where {T <: CHELSA1ProjectedDataset, S <: CHELSA1Scenario, M <: CHELSA1Model}
     var_code = _var_slug(data)
     if var_code == "tmean"
         var_code = "tas"
@@ -122,24 +122,24 @@ end
             end
         end
     end
+end
 
-    begin
-        data, future = RasterData(CHELSA1, BioClim), Projection(RCP26, CESM1_CAM5)
-        out = downloader(data, future; layer = "BIO12")
-        @test isfile(first(out))
-        @test out[2] == SimpleSDMDatasets.filetype(data, future)
-    end
+@testitem "We can download a future CHELSA1 BioClim dataset" tags = [:skipci] begin
+    data, future = RasterData(CHELSA1, BioClim), Projection(RCP26, CESM1_CAM5)
+    out = SimpleSDMDatasets.downloader(data, future; layer = "BIO12")
+    @test isfile(first(out))
+    @test out[2] == SimpleSDMDatasets.filetype(data, future)
+end
 
-    begin
-        data, future =
-            RasterData(CHELSA1, AverageTemperature), Projection(RCP45, CESM1_CAM5)
-        out = downloader(
-            data,
-            future;
-            month = Month(4),
-            timespan = first(SimpleSDMDatasets.timespans(data, future)),
-        )
-        @test isfile(first(out))
-        @test out[2] == SimpleSDMDatasets.filetype(data, future)
-    end
+@testitem "We can download a future CHELSA1 temperature dataset" tags = [:skipci] begin
+    data, future =
+        RasterData(CHELSA1, AverageTemperature), Projection(RCP45, CESM1_CAM5)
+    out = SimpleSDMDatasets.downloader(
+        data,
+        future;
+        month = SimpleSDMDatasets.Dates.Month(4),
+        timespan = first(SimpleSDMDatasets.timespans(data, future)),
+    )
+    @test isfile(first(out))
+    @test out[2] == SimpleSDMDatasets.filetype(data, future)
 end

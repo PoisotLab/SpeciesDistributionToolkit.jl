@@ -80,3 +80,93 @@ end
           SimpleSDMDatasets.filetype(RasterData(BiodiversityMapping, AmphibianRichness))
     @test contains(out[1], ".tif")
 end
+
+@testitem "BiodiversityMapping provides the expected layers" begin
+    @test provides(BiodiversityMapping, MammalRichness)
+    @test provides(BiodiversityMapping, AmphibianRichness)
+    @test provides(BiodiversityMapping, BirdRichness)
+end
+
+@testitem "BiodiversityMapping has a valid url" begin
+    @test url(BiodiversityMapping) == "https://biodiversitymapping.org/"
+end
+
+@testitem "BiodiversityMapping has a Markdown blurb" begin
+    desc = blurb(BiodiversityMapping)
+    @test desc isa Markdown.MD
+    @test contains(string(desc), "Jenkins, C.N.")
+end
+
+@testitem "A BiodiversityMapping dataset has a zip downloadtype" begin
+    for T in (MammalRichness, AmphibianRichness, BirdRichness)
+        @test downloadtype(RasterData(BiodiversityMapping, T)) == SimpleSDMDatasets._zip
+    end
+end
+
+@testitem "We can get the destination path for BiodiversityMapping" begin
+    expected = joinpath(SimpleSDMDatasets._LAYER_PATH, string(BiodiversityMapping))
+    for T in (MammalRichness, AmphibianRichness, BirdRichness)
+        @test destination(RasterData(BiodiversityMapping, T)) == expected
+    end
+end
+
+@testitem "We can list the layers for each BiodiversityMapping dataset" begin
+    @test "Mammals" in layers(RasterData(BiodiversityMapping, MammalRichness))
+    @test "Amphibians" in layers(RasterData(BiodiversityMapping, AmphibianRichness))
+    @test "Birds" in layers(RasterData(BiodiversityMapping, BirdRichness))
+end
+
+@testitem "We can get layer descriptions for BiodiversityMapping" begin
+    for T in (MammalRichness, AmphibianRichness, BirdRichness)
+        data = RasterData(BiodiversityMapping, T)
+        desc = layerdescriptions(data)
+        @test desc isa Dict
+        @test Set(keys(desc)) == Set(layers(data))
+        @test all(k == v for (k, v) in desc)
+    end
+end
+
+@testitem "We can get the source metadata for BiodiversityMapping" begin
+    data = RasterData(BiodiversityMapping, MammalRichness)
+    src = source(data)
+    @test src.url ==
+          "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
+    @test src.filename == "BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
+    @test src.outdir == destination(data)
+end
+
+@testitem "We can resolve the layername for BirdRichness" begin
+    data = RasterData(BiodiversityMapping, BirdRichness)
+    @test layername(data) == joinpath(
+        "BiodiversityMapping_TIFFs_2019_03d14/Birds",
+        "Richness_10km_Birds_v7_EckertIV_breeding_no_seabirds.tif",
+    )
+    @test layername(data; layer = "Passeriformes") == joinpath(
+        "BiodiversityMapping_TIFFs_2019_03d14/Birds",
+        "Richness_10km_Birds_v7_EckertIV_Passeriformes.tif",
+    )
+end
+
+@testitem "We can resolve the layername for MammalRichness" begin
+    data = RasterData(BiodiversityMapping, MammalRichness)
+    @test layername(data) == joinpath(
+        "BiodiversityMapping_TIFFs_2019_03d14/Mammals",
+        "Richness_10km_MAMMALS_mar2018_EckertIV.tif",
+    )
+    @test layername(data; layer = "Carnivora") == joinpath(
+        "BiodiversityMapping_TIFFs_2019_03d14/Mammals",
+        "Richness_10km_MAMMALS_mar2018_EckertIV_Carnivora.tif",
+    )
+end
+
+@testitem "We can resolve the layername for AmphibianRichness" begin
+    data = RasterData(BiodiversityMapping, AmphibianRichness)
+    @test layername(data) == joinpath(
+        "BiodiversityMapping_TIFFs_2019_03d14/Amphibians",
+        "Richness_10km_AMPHIBIANS_dec2017_EckertIV.tif",
+    )
+    @test layername(data; layer = "Anura") == joinpath(
+        "BiodiversityMapping_TIFFs_2019_03d14/Amphibians",
+        "Richness_10km_AMPHIBIANS_dec2017_EckertIV_Anura.tif",
+    )
+end

@@ -39,34 +39,24 @@ layers(::RasterData{BiodiversityMapping, BirdRichness}) =
 
 function layerdescriptions(::RasterData{BiodiversityMapping, T}) where {T <: BiodivMap}
     layername = layers(RasterData(BiodiversityMapping, T))
-    return Dict(zip(layername, layername))
+    return Dict(l => l for l in layername)
 end
 
-function source(data::RasterData{BiodiversityMapping, T}; kwargs...) where {T <: BiodivMap}
-    url = "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
-    filename = "BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
-    outdir = destination(data)
-    return (; url, filename, outdir)
-end
-
-function layername(::RasterData{BiodiversityMapping, BirdRichness}; layer = "Birds")
+function layername(::RasterData{BiodiversityMapping, BirdRichness}; layer::String = "Birds")
     layer = layer == "Birds" ? "breeding_no_seabirds" : layer
     root = "BiodiversityMapping_TIFFs_2019_03d14/Birds"
     fname = "Richness_10km_Birds_v7_EckertIV_$(layer).tif"
     return joinpath(root, fname)
 end
 
-function layername(::RasterData{BiodiversityMapping, MammalRichness}; layer = "Mammals")
+function layername(::RasterData{BiodiversityMapping, MammalRichness}; layer::String = "Mammals")
     layer = layer == "Mammals" ? "" : "_$(layer)"
     root = "BiodiversityMapping_TIFFs_2019_03d14/Mammals"
     fname = "Richness_10km_MAMMALS_mar2018_EckertIV$(layer).tif"
     return joinpath(root, fname)
 end
 
-function layername(
-    ::RasterData{BiodiversityMapping, AmphibianRichness};
-    layer = "Amphibians",
-)
+function layername(::RasterData{BiodiversityMapping, AmphibianRichness}; layer::String = "Amphibians")
     layer = layer == "Amphibians" ? "" : "_$(layer)"
     root = "BiodiversityMapping_TIFFs_2019_03d14/Amphibians"
     fname = "Richness_10km_AMPHIBIANS_dec2017_EckertIV$(layer).tif"
@@ -77,7 +67,7 @@ end
     out = downloader(RasterData(BiodiversityMapping, AmphibianRichness))
     @test isfile(first(out))
     @test out[2] ==
-          SimpleSDMDatasets.filetype(RasterData(BiodiversityMapping, AmphibianRichness))
+        SimpleSDMDatasets.filetype(RasterData(BiodiversityMapping, AmphibianRichness))
     @test contains(out[1], ".tif")
 end
 
@@ -130,7 +120,7 @@ end
     data = RasterData(BiodiversityMapping, MammalRichness)
     src = source(data)
     @test src.url ==
-          "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
+        "https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
     @test src.filename == "BiodiversityMapping_TIFFs_2019_03d14_revised.zip"
     @test src.outdir == destination(data)
 end

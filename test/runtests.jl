@@ -18,7 +18,7 @@ end
 @testitem "We can womble with a layer" begin
   using SpatialBoundaries
   precipitation = SDMLayer(
-    RasterData(CHELSA1, BioClim);
+    RasterData(CHELSA2, BioClim);
     layer=12,
     left=-66.0,
     right=-62.0,
@@ -33,7 +33,7 @@ end
 @testitem "We can womble with a vector of layers" begin
   using SpatialBoundaries
   L = [SDMLayer(
-    RasterData(CHELSA1, BioClim);
+    RasterData(CHELSA2, BioClim);
     layer=i,
     left=-66.0,
     right=-62.0,
